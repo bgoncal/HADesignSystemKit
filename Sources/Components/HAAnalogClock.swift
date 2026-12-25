@@ -43,7 +43,7 @@ public struct HAAnalogClock: View {
     private let numerals: Numerals
     private let showsSeconds: Bool
 
-    /// - Parameter diameter: Explicit, for the reason ``HAGauge`` takes one — a dial sized from its
+    /// - Parameter diameter: Explicit, because a dial sized from its
     ///   container collapses to nothing when the height proposal is unbounded.
     public init(
         date: Date,

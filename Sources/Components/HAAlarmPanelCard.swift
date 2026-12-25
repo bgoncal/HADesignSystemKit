@@ -1,96 +1,114 @@
 #if !os(watchOS)
+import HAIconicKit
 import SwiftUI
 
-/// An alarm panel: the current state, the arming modes, and a keypad. The SwiftUI counterpart of the
-/// frontend's `hui-alarm-panel-card`.
+/// An alarm panel: its name and the state it is in, what it can be set to, and what its code is
+/// typed with. The SwiftUI counterpart of the frontend's `hui-alarm-panel-card`.
 public struct HAAlarmPanelCard: View {
+    @Environment(\.haCardFillsHeight) private var fillsHeight
+
+    /// The mode that ends every other one, in the colour of something that cannot be taken back.
+    public static let disarmId = "disarm"
+
     private let name: String
     private let state: String
     private let stateColor: Color
+    private let icon: MaterialDesignIcons?
     private let modes: [HAControlSelectOption]
-    private let showsKeypad: Bool
+    private let codeLabel: String
+    private let codeEntry: HAAlarmCodeEntry
+    private let pulses: Bool
     @Binding private var code: String
+    private let onState: (() -> Void)?
     private let onMode: (HAControlSelectOption) -> Void
 
+    private static let codeFieldWidth: CGFloat = 150
+
     /// - Parameters:
-    ///   - modes: The arming options offered, e.g. Home and Away. The frontend's `states`.
-    ///   - showsKeypad: The frontend shows it when the alarm reports `code_format: number`.
+    ///   - stateColor: What the state's pill is filled with.
+    ///   - modes: What it can be set to from here, e.g. Home and Away while it is disarmed. One
+    ///     whose id is ``disarmId`` is drawn as the dangerous one.
+    ///   - codeEntry: What the alarm wants to be told before it does any of them.
+    ///   - pulses: Whether the state's pill pulses: triggered, arming or pending.
+    ///   - onState: What tapping the state opens.
     public init(
         name: String,
         state: String,
-        stateColor: Color = .haSuccessColor,
+        stateColor: Color = .haDisabled,
+        icon: MaterialDesignIcons? = nil,
         modes: [HAControlSelectOption],
         code: Binding<String> = .constant(""),
-        showsKeypad: Bool = false,
+        codeEntry: HAAlarmCodeEntry = .none,
+        codeLabel: String = "Code",
+        pulses: Bool = false,
+        onState: (() -> Void)? = nil,
         onMode: @escaping (HAControlSelectOption) -> Void
     ) {
         self.name = name
         self.state = state
         self.stateColor = stateColor
+        self.icon = icon
         self.modes = modes
         _code = code
-        self.showsKeypad = showsKeypad
+        self.codeEntry = codeEntry
+        self.codeLabel = codeLabel
+        self.pulses = pulses
+        self.onState = onState
         self.onMode = onMode
     }
 
-    /// Three columns of digits with a zero centred under them, as a phone keypad is.
-    /// The trailing slot is a delete key, as the frontend's keypad has: every other key only
-    /// appends, so without it a mistyped digit can only be undone by abandoning the card.
-    private static let deleteKey = "\u{232B}"
-    private static let keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", deleteKey]
-
     public var body: some View {
         HACard {
-            VStack(spacing: DesignSystem.Spaces.two) {
-                VStack(spacing: DesignSystem.Spaces.micro) {
-                    Text(name)
-                        .haFont(.body)
-                        .haSecondaryText()
-                    Text(state)
-                        .haFont(.cardHeader)
-                        .foregroundStyle(stateColor)
-                }
-                // The frontend's `.actions` wrap (`flex-wrap: wrap`, centred): a label is never
-                // broken, a button that does not fit goes to the next line.
+            VStack(spacing: .zero) {
+                header
+                // The frontend's `#armActions` wrap, centred: a label is never broken, a button
+                // that does not fit goes to the next line.
                 FlowLayout(spacing: DesignSystem.Spaces.one, centersRows: true) {
                     ForEach(modes) { mode in
                         Button(mode.label) { onMode(mode) }
-                            .buttonStyle(.outlinedButton)
+                            .buttonStyle(.haCompact(
+                                mode.id == Self.disarmId ? .danger : .brand,
+                                appearance: .quiet,
+                                size: .small
+                            ))
                             .lineLimit(1)
                             .fixedSize()
+                            .disabled(mode.isDisabled)
                     }
                 }
-                if showsKeypad {
-                    Text(String(repeating: "•", count: code.count))
-                        .haFont(.title3)
-                        .frame(height: 28)
-                        .accessibilityLabel(Text("\(code.count)"))
-                    LazyVGrid(
-                        columns: Array(repeating: GridItem(.flexible()), count: 3),
-                        spacing: DesignSystem.Spaces.one
-                    ) {
-                        ForEach(Array(Self.keys.enumerated()), id: \.offset) { _, key in
-                            // The blank left of the zero keeps it centred without a bespoke layout;
-                            // it is a spacer, not a button.
-                            if key.isEmpty {
-                                Color.clear.frame(height: 44)
-                            } else if key == Self.deleteKey {
-                                Button(key) { _ = code.popLast() }
-                                    .buttonStyle(.neutralButton)
-                                    .disabled(code.isEmpty)
-                                    .accessibilityLabel(
-                                        Text(HADesignSystemEnvironment.current.strings.deleteDigit)
-                                    )
-                            } else {
-                                Button(key) { code += key }
-                                    .buttonStyle(.neutralButton)
-                            }
-                        }
-                    }
+                .padding(.horizontal, DesignSystem.Spaces.two)
+                if codeEntry != .none {
+                    HAInput(
+                        label: codeLabel,
+                        text: $code,
+                        type: codeEntry == .number ? .numericPassword : .password
+                    )
+                    .frame(maxWidth: Self.codeFieldWidth)
+                    .padding(DesignSystem.Spaces.one)
+                }
+                if codeEntry == .number {
+                    HAAlarmKeypad(code: $code)
                 }
             }
-            .padding(DesignSystem.Spaces.two)
+            .padding(.bottom, DesignSystem.Spaces.two)
+            .frame(maxWidth: .infinity, maxHeight: fillsHeight ? .infinity : nil, alignment: .top)
         }
+        .accessibilityElement(children: .contain)
+    }
+
+    private var header: some View {
+        HStack(spacing: DesignSystem.Spaces.one) {
+            Text(name)
+                .haFont(.cardHeader)
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityAddTraits(.isHeader)
+            HAAlarmStateChip(state: state, icon: icon, color: stateColor, pulses: pulses, onTap: onState)
+                .fixedSize()
+        }
+        .padding(.horizontal, DesignSystem.Spaces.two)
+        .padding(.top, DesignSystem.Spaces.oneAndHalf)
+        .padding(.bottom, DesignSystem.Spaces.two)
     }
 }
 
@@ -99,16 +117,18 @@ public struct HAAlarmPanelCard: View {
         HAAlarmPanelCard(
             name: "Alarm",
             state: "Disarmed",
-            modes: [.init(id: "home", label: "Home"), .init(id: "away", label: "Away")],
+            icon: .shieldOffIcon,
+            modes: [.init(id: "home", label: "Arm home"), .init(id: "away", label: "Arm away")],
             onMode: { _ in }
         )
         HAAlarmPanelCard(
             name: "Alarm",
             state: "Armed away",
-            stateColor: .haErrorColor,
-            modes: [.init(id: "disarm", label: "Disarm")],
+            stateColor: .haSuccessColor,
+            icon: .shieldLockIcon,
+            modes: [.init(id: HAAlarmPanelCard.disarmId, label: "Disarm")],
             code: .constant("123"),
-            showsKeypad: true,
+            codeEntry: .number,
             onMode: { _ in }
         )
     }
@@ -118,7 +138,7 @@ public struct HAAlarmPanelCard: View {
 
 extension HAAlarmPanelCard: FrontendComponent {
     public static var frontendComponentName: String { "hui-alarm-panel-card" }
-    public static var frontendComponentVersion: String { "2026-08-28" }
+    public static var frontendComponentVersion: String { "2026-12-25" }
 }
 
 #endif

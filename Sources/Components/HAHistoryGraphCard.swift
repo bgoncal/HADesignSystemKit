@@ -37,7 +37,7 @@ public struct HAHistoryGraphCard<Charts: View>: View {
         HACard {
             VStack(alignment: .leading, spacing: .zero) {
                 if let title {
-                    header(title)
+                    HACardLinkHeader(title: title, linkLabel: linkLabel, onOpenLink: onOpenLink)
                 }
                 VStack(alignment: .leading, spacing: .zero) {
                     charts
@@ -48,32 +48,6 @@ public struct HAHistoryGraphCard<Charts: View>: View {
                 .padding(.bottom, DesignSystem.Spaces.one)
             }
         }
-    }
-
-    /// `.card-header`: the title, and the link at the far end of its line. No padding under it.
-    private func header(_ title: String) -> some View {
-        HStack(spacing: DesignSystem.Spaces.one) {
-            Text(title)
-                .haFont(.cardHeader)
-                .haTextStyle(.primary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityAddTraits(.isHeader)
-            if let onOpenLink {
-                Button(action: onOpenLink) {
-                    MaterialDesignIconsImage(icon: .chevronRightIcon, size: 24)
-                        .haTextStyle(.primary)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text(linkLabel ?? title))
-                // The touch target reaches past the icon without moving it.
-                .padding(.trailing, -10)
-            }
-        }
-        .padding(.horizontal, DesignSystem.Spaces.two)
-        .padding(.top, DesignSystem.Spaces.oneAndHalf)
-        .frame(minHeight: 48)
     }
 }
 

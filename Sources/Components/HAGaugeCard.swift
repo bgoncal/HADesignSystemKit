@@ -9,9 +9,13 @@ public struct HAGaugeCard: View {
     private let max: Double
     private let valueText: String?
     private let levels: [HAGaugeLevel]
+    private let showsNeedle: Bool
     private let color: Color
+    @Environment(\.haCardFillsHeight) private var fillsHeight
 
-    /// - Parameter color: What the arc is filled with when it has no `levels`.
+    /// - Parameters:
+    ///   - showsNeedle: Marks the value with a needle also when there are no `levels`.
+    ///   - color: What the arc is filled with when it has no needle.
     public init(
         name: String? = nil,
         value: Double,
@@ -19,6 +23,7 @@ public struct HAGaugeCard: View {
         max: Double = 100,
         valueText: String? = nil,
         levels: [HAGaugeLevel] = [],
+        showsNeedle: Bool = false,
         color: Color = .haPrimary
     ) {
         self.name = name
@@ -27,30 +32,40 @@ public struct HAGaugeCard: View {
         self.max = max
         self.valueText = valueText
         self.levels = levels
+        self.showsNeedle = showsNeedle
         self.color = color
     }
 
     public var body: some View {
         HACard {
-            HAGauge(
-                value: value,
-                min: min,
-                max: max,
-                label: name,
-                valueText: valueText,
-                levels: levels,
-                color: color,
-                diameter: 160
-            )
-            .frame(maxWidth: .infinity)
-            .padding(DesignSystem.Spaces.two)
+            VStack(spacing: .zero) {
+                HAGauge(
+                    value: value,
+                    min: min,
+                    max: max,
+                    valueText: valueText,
+                    levels: levels,
+                    showsNeedle: showsNeedle,
+                    color: color
+                )
+                .frame(maxWidth: 250)
+                if let name {
+                    Text(name)
+                        .haFont(.subheadline)
+                        .lineLimit(1)
+                        // `--ha-line-height-expanded`, twice its 14.
+                        .frame(minHeight: 28)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: fillsHeight ? .infinity : nil)
+            .padding(DesignSystem.Spaces.oneAndHalf)
         }
     }
 }
 
 #Preview {
     VStack(spacing: DesignSystem.Spaces.two) {
-        HAGaugeCard(name: "Humidity", value: 64, valueText: "64 %")
+        HAGaugeCard(name: "Humidity", value: 64, valueText: "64%")
         HAGaugeCard(
             name: "CPU",
             value: 72,
@@ -67,7 +82,7 @@ public struct HAGaugeCard: View {
 
 extension HAGaugeCard: FrontendComponent {
     public static var frontendComponentName: String { "hui-gauge-card" }
-    public static var frontendComponentVersion: String { "2026-08-28" }
+    public static var frontendComponentVersion: String { "2026-12-25" }
 }
 
 #endif

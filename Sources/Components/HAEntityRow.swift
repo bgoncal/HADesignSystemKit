@@ -17,6 +17,9 @@ public struct HAEntityRow<Trailing: View>: View {
     private let onTap: (() -> Void)?
     private let trailing: Trailing
 
+    /// The box the icon sits in the middle of: the frontend's `state-badge`.
+    private static var iconBox: CGFloat { 40 }
+
     /// - Parameter secondary: A second line under the name, for a row that reports as well as acts.
     public init(
         name: String,
@@ -35,37 +38,42 @@ public struct HAEntityRow<Trailing: View>: View {
     }
 
     public var body: some View {
-        HStack(spacing: DesignSystem.Spaces.two) {
+        HStack(spacing: DesignSystem.Spaces.one) {
             // The identity of the row — icon, name, state — is one element and carries the row's
             // own tap. `trailing` stays outside it: that is where the row's control goes, and
             // merging a toggle or slider into the row would leave VoiceOver unable to separate the
             // row from the control or to operate the control at all.
             HStack(spacing: DesignSystem.Spaces.two) {
-                if let icon {
-                    HAStateGlyph(icon: icon, size: 24, color: color)
-                        .frame(width: 24)
+                // `state-badge` keeps its room in a row without an icon, so that the names line up.
+                ZStack {
+                    if let icon {
+                        HAStateGlyph(icon: icon, size: 24, color: color)
+                    }
                 }
+                .frame(width: Self.iconBox, height: Self.iconBox)
                 VStack(alignment: .leading, spacing: .zero) {
                     Text(name)
-                        .haFont(.body)
+                        .haFont(.subheadline)
                         .lineLimit(1)
                     if let secondary {
                         Text(secondary)
-                            .haFont(.system(size: 12))
+                            .haFont(.subheadline)
                             .haSecondaryText()
                             .lineLimit(1)
                     }
                 }
-                Spacer(minLength: DesignSystem.Spaces.one)
+                Spacer(minLength: .zero)
             }
             .contentShape(Rectangle())
             .onTapGesture { onTap?() }
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(onTap == nil ? [] : .isButton)
             trailing
+                .haFont(.subheadline)
+                .multilineTextAlignment(.trailing)
         }
-        // The row is as tall as a touch target even when its trailing control is only text.
-        .frame(minHeight: 40)
+        // The row is as tall as its icon's box even when its trailing control is only text.
+        .frame(minHeight: Self.iconBox)
     }
 }
 
@@ -109,7 +117,7 @@ public extension HAEntityRow where Trailing == Button<Text> {
         HAEntityRow(name: "Paulus", icon: .accountIcon, color: .haSuccessColor, state: "Home")
         HAEntityRow(name: "Humidity", icon: .waterPercentIcon, state: "23.2 %")
         HAEntityRow(name: "Bed Light", icon: .lightbulbIcon, color: .haWarningColor) {
-            Toggle("", isOn: .constant(true)).labelsHidden()
+            Toggle("", isOn: .constant(true)).labelsHidden().toggleStyle(.haEntitySwitch)
         }
         HAEntityRow(name: "Kitchen Lock", icon: .lockIcon, color: .haSuccessColor, actionTitle: "Unlock") {}
         HAEntityRow(name: "Ecobee", icon: .thermostatIcon, secondary: "Currently: 23 °C", state: "Idle")
@@ -126,7 +134,7 @@ public extension HAEntityRow where Trailing == Button<Text> {
 
 extension HAEntityRow: FrontendComponent {
     public static var frontendComponentName: String { "hui-simple-entity-row" }
-    public static var frontendComponentVersion: String { "2026-08-28" }
+    public static var frontendComponentVersion: String { "2026-12-25" }
 }
 
 #endif

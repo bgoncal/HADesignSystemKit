@@ -22,18 +22,41 @@ public struct HACompactButtonStyle: ButtonStyle {
         case filled
         /// Words in the variant's colour on nothing.
         case plain
+        /// Words in the variant's colour on a quiet fill of it: the frontend's `filled`, where its
+        /// `accent` is what this package calls ``filled``.
+        case quiet
+    }
+
+    /// How tall the button is: `ha-button`'s `size`.
+    public enum Size: String, CaseIterable, Sendable {
+        case small
+        case medium
+
+        var height: CGFloat {
+            switch self {
+            case .small: 32
+            case .medium: 40
+            }
+        }
+
+        var padding: CGFloat {
+            switch self {
+            case .small: DesignSystem.Spaces.oneAndHalf
+            case .medium: DesignSystem.Spaces.two
+            }
+        }
     }
 
     @Environment(\.isEnabled) private var isEnabled
     private let variant: Variant
     private let appearance: Appearance
+    private let size: Size
 
-    public init(variant: Variant = .brand, appearance: Appearance = .filled) {
+    public init(variant: Variant = .brand, appearance: Appearance = .filled, size: Size = .medium) {
         self.variant = variant
         self.appearance = appearance
+        self.size = size
     }
-
-    static var height: CGFloat { 40 }
 
     private var color: Color {
         switch variant {
@@ -46,8 +69,8 @@ public struct HACompactButtonStyle: ButtonStyle {
         configuration.label
             .haFont(.system(size: 14, weight: .medium))
             .foregroundStyle(foreground)
-            .padding(.horizontal, DesignSystem.Spaces.two)
-            .frame(minHeight: Self.height)
+            .padding(.horizontal, size.padding)
+            .frame(minHeight: size.height)
             .background(background.opacity(configuration.isPressed ? 0.8 : 1))
             .clipShape(HAPillShape(radius: radii.pill("ha-button-border-radius")))
             .contentShape(HAPillShape(radius: radii.pill("ha-button-border-radius")))
@@ -66,10 +89,11 @@ public struct HACompactButtonStyle: ButtonStyle {
     }
 
     private var background: Color {
-        guard appearance == .filled else {
-            return .clear
+        switch appearance {
+        case .filled: isEnabled ? color : .haDisabled
+        case .plain: .clear
+        case .quiet: (isEnabled ? color : .haDisabled).opacity(HAButtonStylesConstants.quietFillOpacity)
         }
-        return isEnabled ? color : .haDisabled
     }
 }
 
@@ -77,9 +101,10 @@ public extension ButtonStyle where Self == HACompactButtonStyle {
     /// The frontend's button at the size its forms use it.
     static func haCompact(
         _ variant: HACompactButtonStyle.Variant = .brand,
-        appearance: HACompactButtonStyle.Appearance = .filled
+        appearance: HACompactButtonStyle.Appearance = .filled,
+        size: HACompactButtonStyle.Size = .medium
     ) -> HACompactButtonStyle {
-        HACompactButtonStyle(variant: variant, appearance: appearance)
+        HACompactButtonStyle(variant: variant, appearance: appearance, size: size)
     }
 }
 
@@ -89,13 +114,14 @@ public extension ButtonStyle where Self == HACompactButtonStyle {
         Button("Delete") {}.buttonStyle(.haCompact(.danger, appearance: .plain)).disabled(true)
         Button("Update") {}.buttonStyle(.haCompact())
         Button("Update") {}.buttonStyle(.haCompact()).disabled(true)
+        Button("Arm home") {}.buttonStyle(.haCompact(appearance: .quiet, size: .small))
     }
     .padding()
 }
 
 extension HACompactButtonStyle: FrontendComponent {
     public static var frontendComponentName: String { "ha-button" }
-    public static var frontendComponentVersion: String { "2026-11-25" }
+    public static var frontendComponentVersion: String { "2026-12-25" }
 }
 
 #endif

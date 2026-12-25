@@ -21,7 +21,7 @@ public struct HASparkline: View {
     /// - Parameters:
     ///   - showsFill: Fades the area under the line out downwards, the frontend's gradient fill.
     ///   - height: Explicit, because a line with no intrinsic height collapses when the height
-    ///     proposal is unbounded — the same reason ``HAGauge`` takes a diameter.
+    ///     proposal is unbounded.
     public init(
         values: [Double],
         color: Color = .haPrimary,

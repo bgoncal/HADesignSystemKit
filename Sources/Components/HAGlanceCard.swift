@@ -4,6 +4,7 @@ import SwiftUI
 /// A grid of small readings, several entities to a card. The SwiftUI counterpart of the frontend's
 /// `hui-glance-card`.
 public struct HAGlanceCard: View {
+    @Environment(\.haCardFillsHeight) private var fillsHeight
     private let title: String?
     private let items: [HAGlanceItem]
     private let columns: Int
@@ -38,28 +39,32 @@ public struct HAGlanceCard: View {
         HACard(header: title) {
             LazyVGrid(
                 columns: Array(
-                    repeating: GridItem(.flexible(), spacing: DesignSystem.Spaces.one),
+                    repeating: GridItem(.flexible(), spacing: .zero),
                     count: Swift.max(1, columns)
                 ),
-                spacing: DesignSystem.Spaces.two
+                spacing: .zero
             ) {
                 ForEach(items) { item in
-                    VStack(spacing: DesignSystem.Spaces.half) {
+                    VStack(spacing: .zero) {
                         if showsNames {
                             Text(item.name)
-                                .haFont(.system(size: 12))
-                                .haSecondaryText()
+                                .haFont(.subheadline)
                                 .lineLimit(1)
                         }
                         if let icon = item.icon {
+                            // `state-badge`: a 40pt box, with 8 above and below.
                             HAStateGlyph(icon: icon, size: 24, color: item.color)
+                                .frame(width: 40, height: 40)
+                                .padding(.vertical, DesignSystem.Spaces.one)
                         }
                         if showsStates, let state = item.state {
                             Text(state)
-                                .haFont(.system(size: 12))
+                                .haFont(.subheadline)
                                 .lineLimit(1)
                         }
                     }
+                    .padding(.horizontal, DesignSystem.Spaces.half)
+                    .padding(.bottom, DesignSystem.Spaces.oneAndHalf)
                     .frame(maxWidth: .infinity)
                     .contentShape(Rectangle())
                     .onTapGesture { onTap?(item) }
@@ -67,7 +72,11 @@ public struct HAGlanceCard: View {
                     .accessibilityElement(children: .combine)
                 }
             }
-            .padding(DesignSystem.Spaces.two)
+            .padding(.horizontal, DesignSystem.Spaces.two)
+            .padding(.top, title == nil ? DesignSystem.Spaces.two : .zero)
+            .padding(.bottom, DesignSystem.Spaces.half)
+            // In the middle of the rows a grid gave the card.
+            .frame(maxHeight: fillsHeight ? .infinity : nil)
         }
     }
 }
@@ -91,7 +100,7 @@ private let sampleGlanceItems = [
 
 extension HAGlanceCard: FrontendComponent {
     public static var frontendComponentName: String { "hui-glance-card" }
-    public static var frontendComponentVersion: String { "2026-08-28" }
+    public static var frontendComponentVersion: String { "2026-12-25" }
 }
 
 #endif

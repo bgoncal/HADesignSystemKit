@@ -14,6 +14,8 @@ public enum HAInputType: String, CaseIterable, Sendable {
     case email
     case password
     case number
+    /// A code of digits alone: the frontend's `password` with `inputmode="numeric"`.
+    case numericPassword = "numeric-password"
 
     /// The keyboard the field opens.
     public var keyboardType: UIKeyboardType {
@@ -24,13 +26,15 @@ public enum HAInputType: String, CaseIterable, Sendable {
         case .email: .emailAddress
         // The keypad with a minus and a decimal point, which a number may need.
         case .number: .numbersAndPunctuation
+        case .numericPassword: .numberPad
         }
     }
 
     /// What the system may offer to fill the field with.
     public var textContentType: UITextContentType? {
         switch self {
-        case .text, .search, .number: nil
+        // A code belongs to the thing it unlocks, not to the server's saved password.
+        case .text, .search, .number, .numericPassword: nil
         case .tel: .telephoneNumber
         case .url: .URL
         case .email: .emailAddress
@@ -40,7 +44,7 @@ public enum HAInputType: String, CaseIterable, Sendable {
 
     /// Whether what is typed is hidden until asked to show it.
     public var isSecure: Bool {
-        self == .password
+        self == .password || self == .numericPassword
     }
 
     /// Whether what is typed is left as typed, with no capitals and no corrections: everything a

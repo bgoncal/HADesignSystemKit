@@ -31,22 +31,26 @@ public struct HAEntitiesCard<Content: View>: View {
                         if let title {
                             Text(title)
                                 .haFont(.cardHeader)
+                                .lineLimit(1)
+                                .accessibilityAddTraits(.isHeader)
                         }
                         Spacer(minLength: DesignSystem.Spaces.one)
                         if let headerToggle {
-                            // Labelled with the card's title even though the label is hidden:
-                            // `labelsHidden` only stops it being drawn, and an empty string would
-                            // leave VoiceOver with an unnamed switch.
-                            Toggle(title ?? "", isOn: headerToggle)
+                            // Named after the card, for VoiceOver: its own label isn't drawn.
+                            Toggle("", isOn: headerToggle)
                                 .labelsHidden()
+                                .toggleStyle(.haEntitySwitch)
                                 .accessibilityLabel(optional: title)
                         }
                     }
-                    .padding(.bottom, DesignSystem.Spaces.one)
+                    .padding(.top, DesignSystem.Spaces.oneAndHalf)
                 }
-                content
+                VStack(spacing: DesignSystem.Spaces.one) {
+                    content
+                }
+                .padding(.vertical, DesignSystem.Spaces.two)
             }
-            .padding(DesignSystem.Spaces.two)
+            .padding(.horizontal, DesignSystem.Spaces.two)
         }
     }
 }
@@ -57,15 +61,17 @@ public struct HAEntitiesCard<Content: View>: View {
             HAEntityRow(name: "Paulus", icon: .accountIcon, color: .haSuccessColor, state: "Home")
             HAEntityRow(name: "Humidity", icon: .waterPercentIcon, state: "23.2 %")
             HAEntityRow(name: "Bed Light", icon: .lightbulbIcon, color: .haWarningColor) {
-                Toggle("", isOn: .constant(true)).labelsHidden()
+                Toggle("", isOn: .constant(true)).labelsHidden().toggleStyle(.haEntitySwitch)
             }
         }
         HAEntitiesCard(title: "Random group", headerToggle: .constant(true)) {
             HAEntityRow(name: "Romantic Scene", icon: .paletteIcon, actionTitle: "Activate") {}
+            HAEntitiesSectionRow(label: "People")
             HAEntityRow(name: "Paulus", icon: .accountIcon, color: .haSuccessColor, state: "Home")
         }
         HAEntitiesCard {
-            HAEntityRow(name: "No title", icon: .homeOutlineIcon, state: "On")
+            HAEntitiesSectionRow(label: "No title", isFirst: true)
+            HAEntityRow(name: "First under its section", icon: .homeOutlineIcon, state: "On")
         }
     }
     .padding()
@@ -74,7 +80,7 @@ public struct HAEntitiesCard<Content: View>: View {
 
 extension HAEntitiesCard: FrontendComponent {
     public static var frontendComponentName: String { "hui-entities-card" }
-    public static var frontendComponentVersion: String { "2026-08-28" }
+    public static var frontendComponentVersion: String { "2026-12-25" }
 }
 
 #endif

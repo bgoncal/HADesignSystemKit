@@ -2,114 +2,109 @@
 import HAIconicKit
 import SwiftUI
 
-/// Current conditions over a row of forecast columns. The SwiftUI counterpart of the frontend's
+/// The weather now over a row of forecast columns. The SwiftUI counterpart of the frontend's
 /// `hui-weather-forecast-card`.
+///
+/// It lays itself out by its own size, as the frontend's does: a narrow card has smaller texts, a
+/// very narrow one leaves the name out, and a card with room to spare draws the sky larger.
 public struct HAWeatherForecastCard: View {
+    /// The weather at this moment.
+    public struct Current {
+        public let condition: HAWeatherCondition?
+        public let icon: MaterialDesignIcons
+        public let state: String
+        public let temperature: String?
+        public let unit: String?
+        public let attributeIcon: MaterialDesignIcons?
+        public let attribute: String?
+
+        /// - Parameters:
+        ///   - condition: the sky, drawn as the frontend's illustration.
+        ///   - icon: drawn when there is no such condition.
+        ///   - attribute: the short reading under the temperature, such as today's high and low.
+        public init(
+            condition: HAWeatherCondition?,
+            icon: MaterialDesignIcons = .weatherCloudyIcon,
+            state: String,
+            temperature: String? = nil,
+            unit: String? = nil,
+            attributeIcon: MaterialDesignIcons? = nil,
+            attribute: String? = nil
+        ) {
+            self.condition = condition
+            self.icon = icon
+            self.state = state
+            self.temperature = temperature
+            self.unit = unit
+            self.attributeIcon = attributeIcon
+            self.attribute = attribute
+        }
+    }
+
+    @Environment(\.haCardFillsHeight) private var fillsHeight
+    @State private var measured: CGSize = .zero
+
     private let name: String
-    private let icon: MaterialDesignIcons
-    private let temperature: String
-    private let condition: String?
-    private let attributes: [String]
+    private let current: Current?
     private let forecast: [HAWeatherForecastEntry]
 
-    /// - Parameter attributes: Short readings under the condition — pressure, humidity, wind — as
-    ///   already-formatted strings.
-    public init(
-        name: String,
-        icon: MaterialDesignIcons,
-        temperature: String,
-        condition: String? = nil,
-        attributes: [String] = [],
-        forecast: [HAWeatherForecastEntry] = []
-    ) {
+    /// - Parameter current: `nil` for a card of only the forecast.
+    public init(name: String, current: Current?, forecast: [HAWeatherForecastEntry] = []) {
         self.name = name
-        self.icon = icon
-        self.temperature = temperature
-        self.condition = condition
-        self.attributes = attributes
+        self.current = current
         self.forecast = forecast
     }
 
     public var body: some View {
+        let size = HAWeatherForecastCardSize(measured, fillsHeight: fillsHeight)
         HACard {
-            VStack(spacing: DesignSystem.Spaces.two) {
-                HStack(alignment: .top, spacing: DesignSystem.Spaces.two) {
-                    MaterialDesignIconsImage(icon: icon, size: 48)
-                        .foregroundStyle(.haPrimary)
-                    // The condition leads, over the name; the temperature answers it from the
-                    // trailing edge, over what else the card was asked to show. Checked against
-                    // the rendered `hui-weather-forecast-card`.
-                    VStack(alignment: .leading, spacing: DesignSystem.Spaces.micro) {
-                        Text(condition ?? temperature)
-                            .haFont(.system(size: 28))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
-                        Text(name)
-                            .haFont(.body)
-                            .haSecondaryText()
-                            .lineLimit(1)
-                    }
-                    Spacer(minLength: .zero)
-                    VStack(alignment: .trailing, spacing: DesignSystem.Spaces.micro) {
-                        if condition != nil {
-                            Text(temperature)
-                                .haFont(.system(size: 28))
-                                .lineLimit(1)
-                        }
-                        ForEach(attributes, id: \.self) { attribute in
-                            Text(attribute)
-                                .haFont(.system(size: 12))
-                                .haSecondaryText()
-                        }
-                    }
+            VStack(spacing: size.forecastSpacing) {
+                if let current {
+                    HAWeatherForecastCurrentView(name: name, current: current, size: size)
+                        .padding(.horizontal, DesignSystem.Spaces.two)
                 }
                 if !forecast.isEmpty {
-                    Divider()
-                    HStack(alignment: .top, spacing: .zero) {
-                        ForEach(forecast) { entry in
-                            VStack(spacing: DesignSystem.Spaces.half) {
-                                Text(entry.label)
-                                    .haFont(.system(size: 12))
-                                    .haSecondaryText()
-                                MaterialDesignIconsImage(icon: entry.icon, size: 24)
-                                    .foregroundStyle(.haPrimary)
-                                Text(entry.high)
-                                    .haFont(.system(size: 12, weight: .medium))
-                                if let low = entry.low {
-                                    Text(low)
-                                        .haFont(.system(size: 12))
-                                        .haSecondaryText()
-                                }
-                            }
-                            .frame(maxWidth: .infinity)
-                            .accessibilityElement(children: .combine)
-                        }
-                    }
+                    HAWeatherForecastRow(entries: forecast, size: size)
                 }
             }
-            .padding(DesignSystem.Spaces.two)
+            .padding(.vertical, DesignSystem.Spaces.two)
+            .frame(maxWidth: .infinity, maxHeight: fillsHeight ? .infinity : nil)
+            .background {
+                GeometryReader { proxy in
+                    Color.clear
+                        .onAppear { measured = proxy.size }
+                        .onChange(of: proxy.size) { measured = $0 }
+                }
+            }
         }
     }
 }
 
 private let sampleForecast = [
-    HAWeatherForecastEntry(id: "1", label: "Mon", icon: .weatherSunnyIcon, high: "24°", low: "14°"),
-    HAWeatherForecastEntry(id: "2", label: "Tue", icon: .weatherPartlyCloudyIcon, high: "22°", low: "13°"),
-    HAWeatherForecastEntry(id: "3", label: "Wed", icon: .weatherRainyIcon, high: "18°", low: "12°"),
-    HAWeatherForecastEntry(id: "4", label: "Thu", icon: .weatherCloudyIcon, high: "19°", low: "11°"),
+    HAWeatherForecastEntry(id: "1", label: "Mon", condition: .sunny, high: "24°", low: "14°"),
+    HAWeatherForecastEntry(id: "2", label: "Tue", condition: .partlyCloudy, high: "22°", low: "13°"),
+    HAWeatherForecastEntry(id: "3", label: "Wed", condition: .rainy, high: "18°", low: "12°"),
+    HAWeatherForecastEntry(id: "4", label: "Thu", condition: .cloudy, high: "19°", low: "11°"),
 ]
 
 #Preview {
     VStack(spacing: DesignSystem.Spaces.two) {
         HAWeatherForecastCard(
             name: "Home",
-            icon: .weatherPartlyCloudyIcon,
-            temperature: "21 °C",
-            condition: "Partly cloudy",
-            attributes: ["1013 hPa", "64 %", "12 km/h"],
+            current: .init(
+                condition: .partlyCloudy,
+                state: "Partly cloudy",
+                temperature: "21",
+                unit: "°C",
+                attribute: "24 °C / 14 °C"
+            ),
             forecast: sampleForecast
         )
-        HAWeatherForecastCard(name: "Home", icon: .weatherSunnyIcon, temperature: "24 °C")
+        HAWeatherForecastCard(
+            name: "Home",
+            current: .init(condition: .sunny, state: "Sunny", temperature: "24", unit: "°C")
+        )
+        HAWeatherForecastCard(name: "Home", current: nil, forecast: sampleForecast)
     }
     .padding()
     .background(Color.haNeutralQuietFill)
@@ -117,7 +112,6 @@ private let sampleForecast = [
 
 extension HAWeatherForecastCard: FrontendComponent {
     public static var frontendComponentName: String { "hui-weather-forecast-card" }
-    public static var frontendComponentVersion: String { "2026-12-15" }
+    public static var frontendComponentVersion: String { "2026-12-25" }
 }
-
 #endif

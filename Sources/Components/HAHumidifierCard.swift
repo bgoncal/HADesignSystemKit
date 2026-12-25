@@ -46,8 +46,8 @@ public struct HAHumidifierCard<Features: View>: View {
 
     private var secondaryText: String? {
         showsCurrentAsPrimary
-            ? "\(scale.stepped(target).formatted()) %"
-            : current.map { "\($0.formatted()) %" }
+            ? "\(scale.stepped(target).formatted())%"
+            : current.map { "\($0.formatted())%" }
     }
 
     public var body: some View {

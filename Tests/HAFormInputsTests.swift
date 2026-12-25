@@ -21,12 +21,14 @@ struct HAFormInputsTests {
     }
 
     @Test func inputTypesAreTheFrontendsWords() {
-        #expect(HAInputType.allCases.map(\.rawValue) == ["text", "search", "tel", "url", "email", "password", "number"])
+        #expect(HAInputType.allCases.map(\.rawValue) == [
+            "text", "search", "tel", "url", "email", "password", "number", "numeric-password",
+        ])
         #expect(HAInputType(rawValue: "datetime-local") == nil)
     }
 
     @Test func onlyAPasswordIsHiddenAndOnlyTextKeepsItsCapitals() {
-        #expect(HAInputType.allCases.filter(\.isSecure) == [.password])
+        #expect(HAInputType.allCases.filter(\.isSecure) == [.password, .numericPassword])
         #expect(HAInputType.allCases.filter { !$0.keepsCase } == [.text])
         #expect(HAInputType.email.keyboardType == .emailAddress)
         #expect(HAInputType.url.textContentType == .URL)

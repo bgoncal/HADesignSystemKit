@@ -17,29 +17,41 @@ public struct HALogbookCard: View {
     private let title: String?
     private let entries: [HALogbookEntry]
     private let emptyMessage: String?
+    private let linkLabel: String?
+    private let onOpenLink: (() -> Void)?
     private let onSelect: ((HALogbookEntry) -> Void)?
 
     /// - Parameter emptyMessage: Shown in place of the list when there is nothing to report, the
     ///   frontend's `no_logbook_entries_found`. A card with an empty body reads as broken.
+    /// - Parameter linkLabel: What the arrow beside the title is read out as.
+    /// - Parameter onOpenLink: What the title's arrow opens: everything that happened.
     public init(
         title: String? = nil,
         entries: [HALogbookEntry],
         emptyMessage: String? = nil,
+        linkLabel: String? = nil,
+        onOpenLink: (() -> Void)? = nil,
         onSelect: ((HALogbookEntry) -> Void)? = nil
     ) {
         self.title = title
         self.entries = entries
         self.emptyMessage = emptyMessage
+        self.linkLabel = linkLabel
+        self.onOpenLink = onOpenLink
         self.onSelect = onSelect
     }
 
     public var body: some View {
-        HACard(header: title) {
+        HACard {
+            if let title {
+                HACardLinkHeader(title: title, linkLabel: linkLabel, onOpenLink: onOpenLink)
+            }
             if entries.isEmpty {
                 Text(emptyMessage ?? "")
-                    .haFont(.body)
+                    .haFont(.subheadline)
                     .haSecondaryText()
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
                     .padding(DesignSystem.Spaces.two)
             } else {
                 VStack(spacing: .zero) {
@@ -158,7 +170,7 @@ private let sampleNow = Date(timeIntervalSince1970: 1_787_996_467)
 
 extension HALogbookCard: FrontendComponent {
     public static var frontendComponentName: String { "hui-logbook-card" }
-    public static var frontendComponentVersion: String { "2026-08-28" }
+    public static var frontendComponentVersion: String { "2026-12-25" }
 }
 
 #endif

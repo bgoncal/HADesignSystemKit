@@ -44,12 +44,13 @@ public struct HAButtonCard: View {
                     }
                     if let name {
                         Text(name)
-                            .haFont(.body)
-                            .lineLimit(1)
+                            .haFont(.callout)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.center)
                     }
                     if let state {
                         Text(state)
-                            .haFont(.footnote)
+                            .haFont(.subheadline)
                             .haSecondaryText()
                             .lineLimit(1)
                     }
@@ -83,7 +84,7 @@ public struct HAButtonCard: View {
 
 extension HAButtonCard: FrontendComponent {
     public static var frontendComponentName: String { "hui-button-card" }
-    public static var frontendComponentVersion: String { "2026-08-28" }
+    public static var frontendComponentVersion: String { "2026-12-25" }
 }
 
 #endif

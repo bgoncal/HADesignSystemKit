@@ -8,6 +8,7 @@ import SwiftUI
 /// Takes plain strings rather than an entity — mapping state onto a name, an icon and a formatted
 /// value is the app's job, the same split the widget components use.
 public struct HAEntityCard: View {
+    @Environment(\.haCardFillsHeight) private var fillsHeight
     private let name: String
     private let icon: MaterialDesignIcons?
     private let color: Color
@@ -36,35 +37,19 @@ public struct HAEntityCard: View {
 
     public var body: some View {
         HACard {
-            VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
-                HStack(alignment: .top) {
-                    Text(name)
-                        .haFont(.body)
-                        .haSecondaryText()
-                        .lineLimit(1)
-                    Spacer(minLength: DesignSystem.Spaces.one)
-                    if let icon {
-                        HAStateGlyph(icon: icon, size: 24, color: color)
-                    }
-                }
-                // The unit rides small against the value's baseline, as the frontend styles it
-                // separately from the number.
-                HStack(alignment: .firstTextBaseline, spacing: DesignSystem.Spaces.half) {
-                    Text(value)
-                        .haFont(.system(size: 28))
-                    if let unit {
-                        Text(unit)
-                            .haFont(.body)
-                            .haSecondaryText()
-                    }
+            VStack(alignment: .leading, spacing: .zero) {
+                HAEntityCardReading(name: name, icon: icon, color: color, value: value, unit: unit)
+                if fillsHeight {
+                    Spacer(minLength: .zero)
                 }
                 if let footer {
                     Text(footer)
                         .haFont(.footnote)
                         .haSecondaryText()
+                        .padding(.horizontal, DesignSystem.Spaces.two)
+                        .padding(.bottom, DesignSystem.Spaces.two)
                 }
             }
-            .padding(DesignSystem.Spaces.two)
         }
         .contentShape(Rectangle())
         .onTapGesture { onTap?() }
@@ -85,7 +70,7 @@ public struct HAEntityCard: View {
 
 extension HAEntityCard: FrontendComponent {
     public static var frontendComponentName: String { "hui-entity-card" }
-    public static var frontendComponentVersion: String { "2026-08-28" }
+    public static var frontendComponentVersion: String { "2026-12-25" }
 }
 
 #endif

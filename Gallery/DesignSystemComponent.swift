@@ -1673,22 +1673,22 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
             ]
         case .gauge:
             [
-                .init("Filled") { HAGauge(value: 64, label: "Humidity") },
-                .init("Empty") { HAGauge(value: 0, label: "Empty") },
-                .init("Full") { HAGauge(value: 100, label: "Full") },
+                .init("Filled") { HAGauge(value: 64).frame(maxWidth: 200) },
+                .init("Empty") { HAGauge(value: 0).frame(maxWidth: 200) },
+                .init("Full") { HAGauge(value: 100).frame(maxWidth: 200) },
                 .init("Custom value text") {
-                    HAGauge(value: 64, label: "Humidity", valueText: "64 %")
+                    HAGauge(value: 64, valueText: "64%").frame(maxWidth: 200)
                 },
                 .init("Needle with levels") {
                     HAGauge(
                         value: 72,
-                        label: "CPU",
                         levels: [
-                            .init(level: 0, color: .haSuccessColor),
+                            .init(level: 20, color: .haSuccessColor),
                             .init(level: 50, color: .haWarningColor),
                             .init(level: 85, color: .haErrorColor),
                         ]
                     )
+                    .frame(maxWidth: 200)
                 },
             ]
         case .controlSelect:
@@ -1990,7 +1990,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
             ]
         case .gaugeCard:
             [
-                .init("Filled") { HAGaugeCard(name: "Humidity", value: 64, valueText: "64 %") },
+                .init("Filled") { HAGaugeCard(name: "Humidity", value: 64, valueText: "64%") },
                 .init("Needle with levels") {
                     HAGaugeCard(
                         name: "CPU",
@@ -2166,22 +2166,57 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
                 .init("With a forecast") {
                     HAWeatherForecastCard(
                         name: "Home",
-                        icon: .weatherPartlyCloudyIcon,
-                        temperature: "21 °C",
-                        condition: "Partly cloudy",
-                        attributes: ["1013 hPa", "64 %", "12 km/h"],
+                        current: .init(
+                            condition: .partlyCloudy,
+                            state: "Partly cloudy",
+                            temperature: "21",
+                            unit: "°C",
+                            attribute: "24 °C / 14 °C"
+                        ),
                         forecast: DesignSystemComponent.sampleForecast
                     )
                 },
+                .init("Days and nights") {
+                    HAWeatherForecastCard(
+                        name: "Home",
+                        current: .init(
+                            condition: .rainy,
+                            state: "Rainy",
+                            temperature: "12.5",
+                            unit: "°C",
+                            attributeIcon: .waterPercentIcon,
+                            attribute: "64%"
+                        ),
+                        forecast: DesignSystemComponent.sampleTwiceDailyForecast
+                    )
+                },
+                .init("Narrow") {
+                    HAWeatherForecastCard(
+                        name: "Home",
+                        current: .init(condition: .sunny, state: "Sunny", temperature: "24", unit: "°C"),
+                        forecast: DesignSystemComponent.sampleForecast
+                    )
+                    .frame(width: 240)
+                },
                 .init("Current only") {
-                    HAWeatherForecastCard(name: "Home", icon: .weatherSunnyIcon, temperature: "24 °C")
+                    HAWeatherForecastCard(
+                        name: "Home",
+                        current: .init(condition: .sunny, state: "Sunny", temperature: "24", unit: "°C")
+                    )
+                },
+                .init("Forecast only") {
+                    HAWeatherForecastCard(
+                        name: "Home",
+                        current: nil,
+                        forecast: DesignSystemComponent.sampleForecast
+                    )
                 },
             ]
         case .pictureCard:
             [
-                .init("Plain") { HAPictureCard(image: Image(systemSymbol: .photo)) },
+                .init("Plain") { HAPictureCard(image: Image(uiImage: .cropperSample)) },
                 .init("Captioned") {
-                    HAPictureCard(image: Image(systemSymbol: .photo), name: "Front door", state: "Closed")
+                    HAPictureCard(image: Image(uiImage: .cropperSample), name: "Front door", state: "Closed")
                 },
             ]
         case .alarmPanelCard:
@@ -2190,7 +2225,9 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
                     HAAlarmPanelCard(
                         name: "Alarm",
                         state: "Disarmed",
-                        modes: [.init(id: "home", label: "Home"), .init(id: "away", label: "Away")],
+                        icon: .shieldOffIcon,
+                        modes: [.init(id: "home", label: "Arm home"), .init(id: "away", label: "Arm away")],
+                        onState: {},
                         onMode: { _ in }
                     )
                 },
@@ -2199,9 +2236,11 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
                     HAAlarmPanelCard(
                         name: "Alarm",
                         state: "Disarmed",
+                        icon: .shieldOffIcon,
                         modes: ["Home", "Away", "Night", "Vacation", "Custom bypass"].map {
                             .init(id: $0, label: $0)
                         },
+                        onState: {},
                         onMode: { _ in }
                     )
                 },
@@ -2209,10 +2248,24 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
                     HAAlarmPanelCard(
                         name: "Alarm",
                         state: "Armed away",
-                        stateColor: .haErrorColor,
-                        modes: [.init(id: "disarm", label: "Disarm")],
+                        stateColor: .haSuccessColor,
+                        icon: .shieldLockIcon,
+                        modes: [.init(id: HAAlarmPanelCard.disarmId, label: "Disarm")],
                         code: .constant("123"),
-                        showsKeypad: true,
+                        codeEntry: .number,
+                        onState: {},
+                        onMode: { _ in }
+                    )
+                },
+                .init("With a code of any characters") {
+                    HAAlarmPanelCard(
+                        name: "Alarm",
+                        state: "Triggered",
+                        stateColor: .haErrorColor,
+                        icon: .bellRingIcon,
+                        modes: [.init(id: HAAlarmPanelCard.disarmId, label: "Disarm")],
+                        codeEntry: .text,
+                        onState: {},
                         onMode: { _ in }
                     )
                 },
@@ -2834,25 +2887,68 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
             ]
         case .lightCard:
             [
-                .init("On") { HALightCard(name: "Bed Light", onMore: {}) },
+                .init("On") { HALightCard(name: "Bed Light", onTap: {}, onMore: {}, brightness: .constant(70)) },
                 .init("Dimmed") {
-                    HALightCard(name: "Dining Room", color: .haWarningColor.opacity(0.6), onMore: {})
+                    HALightCard(
+                        name: "Dining Room",
+                        color: .haWarningColor.opacity(0.6),
+                        onTap: {},
+                        onMore: {},
+                        brightness: .constant(20)
+                    )
                 },
                 .init("Unavailable") {
-                    HALightCard(name: "Lost Light", color: .haDisabled, secondary: "Unavailable", onMore: {})
+                    HALightCard(
+                        name: "Lost Light",
+                        color: .haDisabled,
+                        secondary: "Unavailable",
+                        isDisabled: true,
+                        onMore: {}
+                    )
                 },
-                .init("Without an overflow button") { HALightCard(name: "Bed Light") },
+                .init("Without a ring or an overflow button") { HALightCard(name: "Bed Light", onTap: {}) },
             ]
         case .pictureGlanceCard:
             [
                 .init("Default") {
                     HAPictureGlanceCard(
-                        image: Image(systemSymbol: .photo),
+                        image: Image(uiImage: .cropperSample),
+                        aspectRatio: 16 / 9,
                         title: "Front garden",
                         items: [
-                            HAGlanceItem(id: "1", name: "Porch light", icon: .lightbulbOnIcon, state: "On"),
-                            HAGlanceItem(id: "2", name: "Front door", icon: .doorIcon, state: "Closed"),
-                            HAGlanceItem(id: "3", name: "Garage", icon: .garageIcon, state: "Closed"),
+                            HAPictureGlanceItem(id: "1", label: "Front door: Closed", icon: .doorIcon),
+                        ],
+                        toggleItems: [
+                            HAPictureGlanceItem(
+                                id: "2",
+                                label: "Porch light: On",
+                                icon: .lightbulbOnIcon,
+                                isActive: true
+                            ),
+                            HAPictureGlanceItem(id: "3", label: "Garage light: Off", icon: .lightbulbIcon),
+                        ]
+                    )
+                },
+                .init("With states and no title") {
+                    HAPictureGlanceCard(
+                        image: Image(uiImage: .cropperSample),
+                        aspectRatio: 16 / 9,
+                        items: [
+                            HAPictureGlanceItem(
+                                id: "1",
+                                label: "Front door: Closed",
+                                icon: .doorIcon,
+                                state: "Closed"
+                            ),
+                        ],
+                        toggleItems: [
+                            HAPictureGlanceItem(
+                                id: "2",
+                                label: "Porch light: On",
+                                icon: .lightbulbOnIcon,
+                                isActive: true,
+                                state: "On"
+                            ),
                         ]
                     )
                 },
@@ -3283,7 +3379,12 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .logbookCard:
             [
                 .init("Recent activity") {
-                    HALogbookCard(title: "Logbook", entries: DesignSystemComponent.sampleLogbook)
+                    HALogbookCard(
+                        title: "Logbook",
+                        entries: DesignSystemComponent.sampleLogbook,
+                        linkLabel: "Activity",
+                        onOpenLink: {}
+                    )
                 },
                 .init("Without a title") {
                     HALogbookCard(entries: Array(DesignSystemComponent.sampleLogbook.prefix(2)))
@@ -3557,11 +3658,16 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .pictureEntityCard:
             [
                 .init("With its name and state") {
-                    HAPictureEntityCard(image: Image(systemSymbol: .photo), caption: "Front door · Idle")
+                    HAPictureEntityCard(image: Image(uiImage: .cropperSample), name: "Front door", state: "Idle")
+                },
+                .init("With its name alone, filling a grid's cell") {
+                    HAPictureEntityCard(image: Image(uiImage: .cropperSample), name: "Front door")
+                        .environment(\.haCardFillsHeight, true)
                         .frame(height: 160)
                 },
                 .init("Bare") {
-                    HAPictureEntityCard(image: Image(systemSymbol: .photo))
+                    HAPictureEntityCard(image: Image(uiImage: .cropperSample))
+                        .environment(\.haCardFillsHeight, true)
                         .frame(height: 120)
                 },
             ]
@@ -3606,7 +3712,6 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
                 .init("On a card") {
                     HACard {
                         HACardTitleBar(title: "Living room thermostat", moreLabel: "More information") {}
-                            .padding()
                     }
                 },
             ]
@@ -3714,7 +3819,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
                 },
             ]
         case .picture:
-            [.init("At its own proportions") { HAPicture(image: Image(systemSymbol: .photo)) }]
+            [.init("At its own proportions") { HAPicture(image: Image(uiImage: .cropperSample)) }]
         case .dateRangeNav:
             [
                 .init("A stretch of time") {
@@ -4513,10 +4618,22 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
 
     /// Shared by the weather card's variants.
     private static let sampleForecast = [
-        HAWeatherForecastEntry(id: "1", label: "Mon", icon: .weatherSunnyIcon, high: "24°", low: "14°"),
-        HAWeatherForecastEntry(id: "2", label: "Tue", icon: .weatherPartlyCloudyIcon, high: "22°", low: "13°"),
-        HAWeatherForecastEntry(id: "3", label: "Wed", icon: .weatherRainyIcon, high: "18°", low: "12°"),
-        HAWeatherForecastEntry(id: "4", label: "Thu", icon: .weatherCloudyIcon, high: "19°", low: "11°"),
+        HAWeatherForecastEntry(id: "1", label: "Mon", condition: .sunny, high: "24°", low: "14°"),
+        HAWeatherForecastEntry(id: "2", label: "Tue", condition: .partlyCloudy, high: "22°", low: "13°"),
+        HAWeatherForecastEntry(id: "3", label: "Wed", condition: .rainy, high: "18°", low: "12°"),
+        HAWeatherForecastEntry(id: "4", label: "Thu", condition: .cloudy, high: "19°", low: "11°"),
+    ]
+
+    /// Two entries a day, the first of each naming it.
+    private static let sampleTwiceDailyForecast = [
+        HAWeatherForecastEntry(
+            id: "1", label: "Day", day: .init("Mon", isToday: true), condition: .sunny, high: "24°", low: "14°"
+        ),
+        HAWeatherForecastEntry(
+            id: "2", label: "Night", condition: .partlyCloudy, isNight: true, high: "16°", low: "11°"
+        ),
+        HAWeatherForecastEntry(id: "3", label: "Day", day: .init("Tue"), condition: .rainy, high: "18°", low: "12°"),
+        HAWeatherForecastEntry(id: "4", label: "Night", condition: .cloudy, isNight: true, high: "13°", low: "9°"),
     ]
 
     /// Shared by the glance card's variants so they differ only in the option being demonstrated.

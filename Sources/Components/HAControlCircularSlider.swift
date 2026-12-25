@@ -27,6 +27,7 @@ public struct HAControlCircularSlider: View {
     private let isReadOnly: Bool
     private let diameter: CGFloat
     private let trackColor: Color
+    private let trackOpacity: Double
     private let activeColor: Color
     private let highColor: Color?
     /// Names the dial for VoiceOver. Without it the value is announced with no indication of what
@@ -44,8 +45,9 @@ public struct HAControlCircularSlider: View {
     ///   - current: The reading now, marked on the track. Distinct from the target being set.
     ///   - mode: Which side of the target is coloured.
     ///   - isInactive: Hides the colour but keeps the target, for an entity that is off.
-    ///   - diameter: Taken explicitly for the same reason ``HAGauge``'s is — a ring has no size of
+    ///   - diameter: Taken explicitly, because a ring has no size of
     ///     its own to grow an aspect ratio from.
+    ///   - trackOpacity: `--control-circular-slider-background-opacity`; a light's ring is solid.
     public init(
         value: Binding<Double>,
         scale: HACircularSliderScale = HACircularSliderScale(),
@@ -56,6 +58,7 @@ public struct HAControlCircularSlider: View {
         isReadOnly: Bool = false,
         diameter: CGFloat = 200,
         trackColor: Color = .haDisabled,
+        trackOpacity: Double = 0.3,
         activeColor: Color = .haPrimary,
         label: String? = nil
     ) {
@@ -70,6 +73,7 @@ public struct HAControlCircularSlider: View {
         self.isReadOnly = isReadOnly
         self.diameter = diameter
         self.trackColor = trackColor
+        self.trackOpacity = trackOpacity
         self.activeColor = activeColor
         self.highColor = nil
         self.label = label
@@ -90,6 +94,7 @@ public struct HAControlCircularSlider: View {
         isReadOnly: Bool = false,
         diameter: CGFloat = 200,
         trackColor: Color = .haDisabled,
+        trackOpacity: Double = 0.3,
         activeColor: Color = .haPrimary,
         highColor: Color? = nil,
         label: String? = nil
@@ -105,6 +110,7 @@ public struct HAControlCircularSlider: View {
         self.isReadOnly = isReadOnly
         self.diameter = diameter
         self.trackColor = trackColor
+        self.trackOpacity = trackOpacity
         self.activeColor = activeColor
         self.highColor = highColor
         self.label = label
@@ -124,7 +130,7 @@ public struct HAControlCircularSlider: View {
 
     public var body: some View {
         ZStack {
-            ring(from: 0, to: 1, color: trackColor.opacity(0.3))
+            ring(from: 0, to: 1, color: trackColor.opacity(trackOpacity))
             if let current, !isCurrentOutOfRange(current) {
                 dot(at: scale.percentage(for: current), color: textColors.primary.opacity(0.5))
             }

@@ -21,7 +21,7 @@ public struct HAQRScanner: View {
     /// - Parameters:
     ///   - viewfinderSize: The side of the square camera view. Explicit rather than derived from
     ///     the available width, because `aspectRatio` collapses to its minimum when the height
-    ///     proposal is unbounded — the same reason ``HAGauge`` takes a diameter.
+    ///     proposal is unbounded.
     ///   - onScan: Called with the decoded string, whether it came from the camera or was typed
     ///     into the fallback field.
     ///   - onRetry: Backs the retry button on the error alert. Without one the button is hidden,

@@ -15,6 +15,8 @@ public struct HAControlButton: View {
     private let size: CGFloat?
     private let cornerRadius: CGFloat
     private let iconSize: CGFloat
+    private let titleSize: CGFloat
+    private let titlePadding: CGFloat
     private let activeColor: Color?
     private let tint: Color?
     private let action: () -> Void
@@ -47,6 +49,8 @@ public struct HAControlButton: View {
         self.size = size
         self.cornerRadius = cornerRadius
         self.iconSize = iconSize
+        self.titleSize = 14
+        self.titlePadding = DesignSystem.Spaces.two
         self.activeColor = activeColor
         self.tint = tint
         self.action = action
@@ -56,11 +60,15 @@ public struct HAControlButton: View {
     ///
     /// - Parameter tint: The colour its quiet fill is a fifth of, in place of the neutral one:
     ///   the frontend's `--control-button-background-color`.
+    /// - Parameter titlePadding: The room kept at either side of the words. A key with one digit
+    ///   on it needs none.
     public init(
         title: String,
         isDisabled: Bool = false,
         size: CGFloat? = nil,
         cornerRadius: CGFloat = DesignSystem.CornerRadius.one,
+        titleSize: CGFloat = 14,
+        titlePadding: CGFloat = DesignSystem.Spaces.two,
         activeColor: Color? = nil,
         tint: Color? = nil,
         action: @escaping () -> Void
@@ -72,6 +80,8 @@ public struct HAControlButton: View {
         self.size = size
         self.cornerRadius = cornerRadius
         self.iconSize = 20
+        self.titleSize = titleSize
+        self.titlePadding = titlePadding
         self.activeColor = activeColor
         self.tint = tint
         self.action = action
@@ -98,9 +108,9 @@ public struct HAControlButton: View {
                 } else if let title {
                     Text(title)
                         // `--control-button-font-weight` on the body size.
-                        .haFont(.system(size: 14, weight: .medium))
+                        .haFont(.system(size: titleSize, weight: .medium))
                         .lineLimit(1)
-                        .padding(.horizontal, DesignSystem.Spaces.two)
+                        .padding(.horizontal, titlePadding)
                 }
             }
             .foregroundStyle(foreground)

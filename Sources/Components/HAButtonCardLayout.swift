@@ -19,12 +19,11 @@ struct HAButtonCardLayout: Layout {
     private let iconSpacing = DesignSystem.Spaces.one
     /// The words keep this far from the card's sides.
     private let textInset = DesignSystem.Spaces.one
-    /// The largest the icon grows on a wide card, where two fifths of it would no longer read as an
-    /// icon.
-    private let largestIcon: CGFloat = 96
+    /// What the card is wide when it isn't told, which only happens outside of a dashboard.
+    private let idealWidth: CGFloat = 240
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let width = proposal.width ?? largestIcon / 0.4
+        let width = proposal.width ?? idealWidth
         let metrics = metrics(width: width, height: fillsHeight ? proposal.height : nil, subviews: subviews)
         return CGSize(width: width, height: metrics.height)
     }
@@ -72,7 +71,7 @@ struct HAButtonCardLayout: Layout {
         }
         let text = textHeights.reduce(0, +)
         let spacing = hasIcon && subviews.count > 1 ? iconSpacing : 0
-        let preferredIcon = hasIcon ? min(width * 0.4, largestIcon) : 0
+        let preferredIcon = hasIcon ? width * 0.4 : 0
         guard let proposedHeight, proposedHeight.isFinite else {
             let content = preferredIcon + spacing + text
             return Metrics(

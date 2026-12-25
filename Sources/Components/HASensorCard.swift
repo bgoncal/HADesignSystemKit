@@ -9,6 +9,7 @@ import SwiftUI
 /// own, and this keeps that shape: the head is ``HAEntityCard``'s and the footer is ``HASparkline``.
 /// Passing no history draws the head alone, which is the frontend's `graph: none`.
 public struct HASensorCard: View {
+    @Environment(\.haCardFillsHeight) private var fillsHeight
     private let name: String
     private let icon: MaterialDesignIcons?
     private let color: Color
@@ -43,7 +44,10 @@ public struct HASensorCard: View {
     public var body: some View {
         HACard {
             VStack(alignment: .leading, spacing: .zero) {
-                header
+                HAEntityCardReading(name: name, icon: icon, color: color, value: value, unit: unit)
+                if fillsHeight {
+                    Spacer(minLength: .zero)
+                }
                 if history.count > 1 {
                     // Flush to the card's edges: the frontend's graph footer bleeds to the sides,
                     // which is what makes it read as a footer rather than as another row.
@@ -59,34 +63,6 @@ public struct HASensorCard: View {
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(name))
         .accessibilityValue(Text(unit.map { "\(value) \($0)" } ?? value))
-    }
-
-    private var header: some View {
-        VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
-            HStack(alignment: .top) {
-                Text(name)
-                    .haFont(.body)
-                    .haSecondaryText()
-                    .lineLimit(1)
-                Spacer(minLength: DesignSystem.Spaces.one)
-                if let icon {
-                    MaterialDesignIconsImage(icon: icon, size: 24)
-                        .foregroundStyle(color)
-                }
-            }
-            HStack(alignment: .firstTextBaseline, spacing: DesignSystem.Spaces.half) {
-                Text(value)
-                    .haFont(.largeTitle)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                if let unit {
-                    Text(unit)
-                        .haFont(.body)
-                        .haSecondaryText()
-                }
-            }
-        }
-        .padding(DesignSystem.Spaces.two)
     }
 }
 
@@ -107,7 +83,7 @@ public struct HASensorCard: View {
 
 extension HASensorCard: FrontendComponent {
     public static var frontendComponentName: String { "hui-sensor-card" }
-    public static var frontendComponentVersion: String { "2026-08-28" }
+    public static var frontendComponentVersion: String { "2026-12-25" }
 }
 
 #endif
