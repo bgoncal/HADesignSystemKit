@@ -28,7 +28,7 @@ public struct WidgetAccessoryIconView: View {
     }
 
     public var body: some View {
-        Image(uiImage: icon.image(ofSize: .init(width: size, height: size), color: .white))
+        Image(uiImage: icon.glyphImage(size: size, color: .white))
             .renderingMode(.template)
             .frame(width: size, height: size)
             // The glyph stands for the widget's own title, which is announced already, and a

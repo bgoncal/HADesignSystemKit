@@ -50,7 +50,7 @@ public struct MaterialDesignIconsImage: View {
             return cached
         }
         _ = fontRegistration
-        let image = icon.image(ofSize: CGSize(width: size, height: size), color: .label)
+        let image = icon.glyphImage(size: size, color: .label)
             .withRenderingMode(.alwaysTemplate)
         renderedImageCache.setObject(image, forKey: cacheKey)
         return image
