@@ -9,6 +9,8 @@ public struct HATodoListAction: Identifiable {
     public let icon: MaterialDesignIcons
     /// Drawn in the error colour, as the frontend's `variant="danger"`.
     public let isDestructive: Bool
+    /// What is asked at the menu before the action runs; `nil` for one that runs at once.
+    public let confirmation: HATodoListConfirmation?
     public let action: () -> Void
 
     public init(
@@ -16,12 +18,14 @@ public struct HATodoListAction: Identifiable {
         title: String,
         icon: MaterialDesignIcons,
         isDestructive: Bool = false,
+        confirmation: HATodoListConfirmation? = nil,
         action: @escaping () -> Void
     ) {
         self.id = id
         self.title = title
         self.icon = icon
         self.isDestructive = isDestructive
+        self.confirmation = confirmation
         self.action = action
     }
 }

@@ -2131,7 +2131,13 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
                                     id: "clear",
                                     title: "Clear items",
                                     icon: .deleteSweepIcon,
-                                    isDestructive: true
+                                    isDestructive: true,
+                                    confirmation: HATodoListConfirmation(
+                                        title: "Delete items?",
+                                        message: "Do you want to permanently delete 1 item?",
+                                        confirmTitle: "Delete",
+                                        cancelTitle: "Cancel"
+                                    )
                                 ) {}]
                             ),
                         ]

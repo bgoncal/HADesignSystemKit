@@ -328,7 +328,7 @@ The dashboards' calendar card no longer uses `HACalendarCard`: it draws `HAFullC
 (`ha-full-calendar` as a narrow calendar card shows it: title and arrows, Today and the month, day and
 list views, dots and bars in the month, Add event under it). `HATodoListCard` grew the frontend's add
 field, section headings with their menus (`HATodoListSection`, `HATodoListRow`, `HATodoListAction`,
-`HATodoListAddField`); `HAErrorCard` the frontend's washed, borderless look; `HALabelBadge` a value or
+`HATodoListAddField`, `HATodoListConfirmation` for an action that asks first); `HAErrorCard` the frontend's washed, borderless look; `HALabelBadge` a value or
 an icon in its ring (`ha-state-label-badge`). New with them: `HATimerList` (`ha-timer-list`, with
 `HATimerListItem` and `HATimerListLabels`), `HADateCard` (`hui-date-card`) and `HAPictureElements`
 with `HAPictureElementPlacement` (`hui-picture-elements-card`: elements placed by `left`/`top` and the

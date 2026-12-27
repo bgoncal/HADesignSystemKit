@@ -142,23 +142,7 @@ public struct HATodoListCard: View {
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: .zero)
             if !actions.isEmpty {
-                Menu {
-                    ForEach(actions) { action in
-                        Button(role: action.isDestructive ? .destructive : nil, action: action.action) {
-                            Label {
-                                Text(action.title)
-                            } icon: {
-                                MaterialDesignIconsImage(icon: action.icon, size: 24)
-                            }
-                        }
-                    }
-                } label: {
-                    MaterialDesignIconsImage(icon: .dotsVerticalIcon, size: 24)
-                        .foregroundStyle(Color.haOnNeutralQuiet)
-                        .frame(width: 48, height: 48)
-                        .contentShape(Rectangle())
-                }
-                .accessibilityLabel(Text(HADesignSystemEnvironment.current.strings.moreInformation))
+                HATodoListMenu(actions: actions)
             }
         }
         // The menu's 48 points make the heading's height; with none, the text sits as high.
@@ -225,7 +209,13 @@ private let sampleTodoItems = [
                             id: "clear",
                             title: "Clear items",
                             icon: .deleteSweepIcon,
-                            isDestructive: true
+                            isDestructive: true,
+                            confirmation: HATodoListConfirmation(
+                                title: "Delete items?",
+                                message: "Do you want to permanently delete 1 item?",
+                                confirmTitle: "Delete",
+                                cancelTitle: "Cancel"
+                            )
                         ) {}]
                     ),
                 ]
