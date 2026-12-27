@@ -41,6 +41,7 @@ public struct HAPlantStatusCard: View {
                 } else {
                     Text(name)
                         .haFont(.cardHeader)
+                        .haTextColor(.cardHeader)
                         .padding(.horizontal, DesignSystem.Spaces.two)
                         .padding(.top, DesignSystem.Spaces.oneAndHalf)
                 }

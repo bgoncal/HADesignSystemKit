@@ -36,6 +36,7 @@ public struct HACard<Content: View>: View {
             if let header {
                 Text(header)
                     .haFont(.cardHeader)
+                    .haTextColor(.cardHeader)
                     .padding(.horizontal, DesignSystem.Spaces.two)
                     .padding(.top, DesignSystem.Spaces.oneAndHalf)
                     .padding(.bottom, DesignSystem.Spaces.two)

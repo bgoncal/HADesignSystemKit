@@ -51,16 +51,22 @@ public struct HASwitchToggleStyle: ToggleStyle {
         HStack(spacing: DesignSystem.Spaces.two) {
             configuration.label
             Capsule()
-                .fill(configuration.isOn ? Color.haPrimaryNormalFill : Color.haDisabledQuietFill)
+                .fill(HASwitchPart.track.color(isOn: configuration.isOn))
                 .overlay {
                     Capsule().strokeBorder(
-                        configuration.isOn ? Color.haBorderPrimaryLoud : Color.haBorderNeutralNormal,
+                        HASwitchPart.trackBorder.color(isOn: configuration.isOn),
                         lineWidth: Self.borderWidth
                     )
                 }
                 .overlay(alignment: configuration.isOn ? .trailing : .leading) {
                     Circle()
-                        .fill(configuration.isOn ? Color.haOnPrimaryNormal : Color.haOnNeutralNormal)
+                        .fill(HASwitchPart.thumb.color(isOn: configuration.isOn))
+                        .overlay {
+                            Circle().strokeBorder(
+                                HASwitchPart.thumbBorder.color(isOn: configuration.isOn),
+                                lineWidth: Self.borderWidth
+                            )
+                        }
                         // `--ha-box-shadow-s`.
                         .shadow(color: .black.opacity(colorScheme == .dark ? 0.5 : 0.12), radius: 1.5, y: 1)
                         .frame(width: thumbSize, height: thumbSize)

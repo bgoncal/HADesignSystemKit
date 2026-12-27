@@ -101,6 +101,7 @@ public struct HAAlarmPanelCard: View {
         HStack(spacing: DesignSystem.Spaces.one) {
             Text(name)
                 .haFont(.cardHeader)
+                .haTextColor(.cardHeader)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)

@@ -272,7 +272,7 @@ public struct HABaseTimeInput: View {
         .background(Color.haFormBackground)
         // Rounded at the top and square at the bottom, so the underline below reads as one
         // continuous rule under the whole row rather than as a border around each box.
-        .clipShape(TopRoundedRectangle(cornerRadius: radii(DesignSystem.CornerRadius.half)))
+        .clipShape(TopRoundedRectangle(cornerRadius: radii(DesignSystem.CornerRadius.half, for: "mdc-shape-small")))
         .overlay(alignment: .bottom) {
             Rectangle()
                 .fill(Color.haBorderNeutralLoud)

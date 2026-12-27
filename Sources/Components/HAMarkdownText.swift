@@ -14,6 +14,8 @@ import SwiftUI
 public struct HAMarkdownText: View {
     @Environment(\.haRadii) private var radii
     @Environment(\.multilineTextAlignment) private var textAlignment
+    @Environment(\.haThemePalette) private var palette
+    @Environment(\.colorScheme) private var colorScheme
 
     /// Indent per nesting level in a list, matching the step the frontend's `ul` gets from its
     /// default padding.
@@ -54,12 +56,12 @@ public struct HAMarkdownText: View {
     private func view(for block: HAMarkdownBlock) -> some View {
         switch block {
         case let .heading(level, text):
-            Text(Self.inline(text))
+            Text(inline(text))
                 // Bold, as a browser draws every heading and `ha-markdown` restates for `h2`.
                 .haFont(Self.headingFont(level: level).weight(.bold))
                 .fixedSize(horizontal: false, vertical: true)
         case let .paragraph(text):
-            Text(Self.inline(text))
+            Text(inline(text))
                 .haFont(.body)
                 .fixedSize(horizontal: false, vertical: true)
         case let .list(ordered, items):
@@ -86,7 +88,7 @@ public struct HAMarkdownText: View {
                     // Numbered from the item's own marker and counted within its own level, so a
                     // bullet nested under "1." stays a bullet and the next numbered item is "2.".
                     marker(for: item, position: Self.number(of: item, at: index, in: items))
-                    Text(Self.inline(item.text))
+                    Text(inline(item.text))
                         .haFont(.body)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: .zero)
@@ -149,12 +151,16 @@ public struct HAMarkdownText: View {
     private func codeBlock(_ code: String) -> some View {
         Text(code)
             .haFont(.system(.footnote, design: .monospaced))
+            .haTextColor(.markdownCode)
             // Without this the whole block collapses to a single truncated line: text answers a
             // short height proposal by dropping to one line, and `sizeThatFits` offers exactly that.
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(DesignSystem.Spaces.one)
-            .background(Color.haNeutralQuietFill)
+            .background(Color(UIColor.haThemed(
+                HAMarkdownCodeColors.backgroundVariable,
+                fallback: UIColor(Color.haNeutralQuietFill)
+            )))
             .clipShape(RoundedRectangle(cornerRadius: radii(DesignSystem.CornerRadius.half)))
     }
 
@@ -164,7 +170,7 @@ public struct HAMarkdownText: View {
             Rectangle()
                 .fill(Color.haDivider)
                 .frame(width: 3)
-            Text(Self.inline(lines.joined(separator: " ")))
+            Text(inline(lines.joined(separator: " ")))
                 .haFont(.body)
                 .haSecondaryText()
                 .fixedSize(horizontal: false, vertical: true)
@@ -192,7 +198,7 @@ public struct HAMarkdownText: View {
     private func tableRow(_ cells: [String], isHeader: Bool) -> some View {
         HStack(alignment: .top, spacing: DesignSystem.Spaces.one) {
             ForEach(Array(cells.enumerated()), id: \.offset) { _, cell in
-                Text(Self.inline(cell))
+                Text(inline(cell))
                     .haFont(.body)
                     .fontWeight(isHeader ? .semibold : .regular)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -208,11 +214,13 @@ public struct HAMarkdownText: View {
     /// Emphasis, code spans and links, via Foundation. Falls back to the raw text when the inline
     /// Markdown will not parse, so a stray bracket still reads as what the author wrote rather than
     /// making the line vanish.
-    private static func inline(_ text: String) -> AttributedString {
-        (try? AttributedString(
+    private func inline(_ text: String) -> AttributedString {
+        let inline = (try? AttributedString(
             markdown: text,
             options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)
         )) ?? AttributedString(text)
+        return HAMarkdownCodeColors(palette: palette ?? HAThemeStore.current, isDark: colorScheme == .dark)
+            .applied(to: inline)
     }
 
     private static func headingFont(level: Int) -> HAFont {

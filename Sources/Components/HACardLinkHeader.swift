@@ -13,6 +13,7 @@ struct HACardLinkHeader: View {
         HStack(spacing: DesignSystem.Spaces.one) {
             Text(title)
                 .haFont(.cardHeader)
+                .haTextColor(.cardHeader)
                 .haTextStyle(.primary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)

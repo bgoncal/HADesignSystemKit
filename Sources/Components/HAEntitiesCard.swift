@@ -31,6 +31,7 @@ public struct HAEntitiesCard<Content: View>: View {
                         if let title {
                             Text(title)
                                 .haFont(.cardHeader)
+                                .haTextColor(.cardHeader)
                                 .lineLimit(1)
                                 .accessibilityAddTraits(.isHeader)
                         }

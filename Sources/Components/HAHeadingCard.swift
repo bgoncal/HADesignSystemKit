@@ -58,6 +58,7 @@ public struct HAHeadingCard<Badges: View>: View {
                         .accessibilityHidden(true)
                 }
             }
+            .haTextColor(style == .title ? .headingCardTitle : .headingCardSubtitle)
             .haTextStyle(style == .title ? .primary : .secondary)
             Spacer(minLength: DesignSystem.Spaces.one)
             badges
@@ -98,7 +99,7 @@ public extension HAHeadingCard where Badges == EmptyView {
 
 extension HAHeadingCard: FrontendComponent {
     public static var frontendComponentName: String { "hui-heading-card" }
-    public static var frontendComponentVersion: String { "2026-12-15" }
+    public static var frontendComponentVersion: String { "2026-12-27" }
 }
 
 #endif
