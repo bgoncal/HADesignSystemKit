@@ -21,6 +21,7 @@ public struct HAInput<Start: View, End: View>: View {
     private let keepsCase: Bool
     private let type: HAInputType
     private let isDisabled: Bool
+    private let canReveal: Bool
     private let start: Start
     private let end: End
 
@@ -36,6 +37,7 @@ public struct HAInput<Start: View, End: View>: View {
     ///   - type: What kind of text it takes: the keyboard, what may be filled in, and whether it is
     ///     hidden. A password gets a button that shows it, as the frontend's `password-toggle` does.
     ///   - suffix: Text after the value that is not part of it: a unit.
+    ///   - canReveal: Whether hidden text gets that button. An alarm's code doesn't.
     public init(
         label: String,
         text: Binding<String>,
@@ -46,6 +48,7 @@ public struct HAInput<Start: View, End: View>: View {
         keepsCase: Bool = false,
         type: HAInputType = .text,
         isDisabled: Bool = false,
+        canReveal: Bool = true,
         @ViewBuilder start: () -> Start,
         @ViewBuilder end: () -> End
     ) {
@@ -58,6 +61,7 @@ public struct HAInput<Start: View, End: View>: View {
         self.keepsCase = keepsCase || type.keepsCase
         self.type = type
         self.isDisabled = isDisabled
+        self.canReveal = canReveal
         self.start = start()
         self.end = end()
     }
@@ -120,7 +124,7 @@ public struct HAInput<Start: View, End: View>: View {
                     .frame(maxHeight: .infinity, alignment: .top)
                     .padding(.top, HAFormFieldMetrics.valueTop)
                 }
-                if type.isSecure {
+                if type.isSecure, canReveal {
                     revealButton
                         .foregroundStyle(HAFormLabelStyle())
                 }
@@ -151,7 +155,7 @@ public struct HAInput<Start: View, End: View>: View {
                     // As tall empty as with its label up, so that nothing moves when it is filled in.
                     .frame(minHeight: label.isEmpty ? nil : platformHeight)
                 }
-                if type.isSecure {
+                if type.isSecure, canReveal {
                     revealButton
                         .foregroundStyle(.secondary)
                 }
@@ -218,7 +222,8 @@ public extension HAInput where Start == EmptyView, End == EmptyView {
         isRequired: Bool = false,
         keepsCase: Bool = false,
         type: HAInputType = .text,
-        isDisabled: Bool = false
+        isDisabled: Bool = false,
+        canReveal: Bool = true
     ) {
         self.init(
             label: label,
@@ -230,6 +235,7 @@ public extension HAInput where Start == EmptyView, End == EmptyView {
             keepsCase: keepsCase,
             type: type,
             isDisabled: isDisabled,
+            canReveal: canReveal,
             start: { EmptyView() },
             end: { EmptyView() }
         )

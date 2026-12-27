@@ -9,6 +9,7 @@ public struct HAMoreInfoLogbook: View {
     private let days: [HAMoreInfoLogbookDay]
     private let emptyText: String
     private let onOpen: (HAMoreInfoLogbookEntry) -> Void
+    private let topMargin: CGFloat
 
     /// The `inline` layout of `ha-logbook-entry`: a 10-point dot in a 28-point column, rows of 40.
     private static let dotSize: CGFloat = 10
@@ -18,7 +19,7 @@ public struct HAMoreInfoLogbook: View {
     private static let railWidth: CGFloat = 2
     private static let railGap: CGFloat = 9
     /// `.date { margin: var(--ha-space-2) 0 0; padding: var(--ha-space-2) ... 0 }`, and a little.
-    private static let topMargin: CGFloat = 20
+    private static let defaultTopMargin: CGFloat = 20
 
     /// - Parameters:
     ///   - emptyText: what is said when nothing happened.
@@ -28,8 +29,19 @@ public struct HAMoreInfoLogbook: View {
         emptyText: String,
         onOpen: @escaping (HAMoreInfoLogbookEntry) -> Void
     ) {
+        self.init(days: days, emptyText: emptyText, topMargin: Self.defaultTopMargin, onOpen: onOpen)
+    }
+
+    /// - Parameter topMargin: the space above the name of each day.
+    init(
+        days: [HAMoreInfoLogbookDay],
+        emptyText: String,
+        topMargin: CGFloat,
+        onOpen: @escaping (HAMoreInfoLogbookEntry) -> Void
+    ) {
         self.days = days
         self.emptyText = emptyText
+        self.topMargin = topMargin
         self.onOpen = onOpen
     }
 
@@ -39,13 +51,13 @@ public struct HAMoreInfoLogbook: View {
                 .haFont(.system(size: 14))
                 .haTextStyle(.secondary)
                 .frame(maxWidth: .infinity)
-                .padding(.top, Self.topMargin)
+                .padding(.top, topMargin)
         } else {
             VStack(alignment: .leading, spacing: .zero) {
                 ForEach(days) { day in
                     Text(day.title)
                         .haFont(.system(size: 14, weight: .medium))
-                        .padding(.top, Self.topMargin)
+                        .padding(.top, topMargin)
                         .accessibilityAddTraits(.isHeader)
                     ForEach(Array(day.entries.enumerated()), id: \.element.id) { index, entry in
                         row(entry, isFirst: index == 0, isLast: index + 1 == day.entries.count)
@@ -58,21 +70,13 @@ public struct HAMoreInfoLogbook: View {
     private func row(_ entry: HAMoreInfoLogbookEntry, isFirst: Bool, isLast: Bool) -> some View {
         HStack(spacing: DesignSystem.Spaces.one) {
             Circle()
-                .fill(entry.color)
+                .fill(entry.isUnavailable ? Color.clear : entry.color)
+                .overlay(Circle().strokeBorder(entry.isUnavailable ? Color.haDisabled : .clear, lineWidth: 2))
                 .frame(width: Self.dotSize, height: Self.dotSize)
                 .frame(width: Self.dotColumnWidth)
-                .frame(maxHeight: .infinity)
-                // The rail that joins a day's entries, in two pieces that stop short of the dot.
-                .background {
-                    VStack(spacing: Self.railGap * 2) {
-                        Rectangle().fill(isFirst ? Color.clear : Color.haDivider)
-                        Rectangle().fill(isLast ? Color.clear : Color.haDivider)
-                    }
-                    .frame(width: Self.railWidth)
-                }
             Text(entry.text)
                 .haFont(.system(size: 14))
-                .lineLimit(1)
+                .padding(.vertical, DesignSystem.Spaces.half)
             Spacer(minLength: DesignSystem.Spaces.one)
             if let cause = entry.cause {
                 HALogbookCauseBadge(cause: cause, name: entry.causeName)
@@ -81,13 +85,24 @@ public struct HAMoreInfoLogbook: View {
                 Text(time)
                     .haFont(.system(size: 12))
                     .haTextStyle(.secondary)
+                    .monospacedDigit()
             }
             // `ha-icon-next`: a row leads to what the entry was caused by.
             MaterialDesignIconsImage(icon: .chevronRightIcon, size: 24)
                 .haTextStyle(.secondary)
                 .accessibilityHidden(true)
         }
-        .frame(height: Self.rowHeight)
+        .frame(minHeight: Self.rowHeight)
+        // The rail that joins a day's entries, in two pieces that stop short of the dot.
+        .background(alignment: .leading) {
+            VStack(spacing: Self.railGap * 2) {
+                Rectangle().fill(isFirst ? Color.clear : Color.haDivider)
+                Rectangle().fill(isLast ? Color.clear : Color.haDivider)
+            }
+            .frame(width: Self.railWidth)
+            .frame(width: Self.dotColumnWidth)
+        }
+        .fixedSize(horizontal: false, vertical: true)
         // A rule under every entry but the last of its day, from the text on.
         .overlay(alignment: .bottom) {
             if !isLast {
@@ -136,6 +151,6 @@ public struct HAMoreInfoLogbook: View {
 
 extension HAMoreInfoLogbook: FrontendComponent {
     public static var frontendComponentName: String { "ha-more-info-logbook" }
-    public static var frontendComponentVersion: String { "2026-11-25" }
+    public static var frontendComponentVersion: String { "2026-12-27" }
 }
 #endif

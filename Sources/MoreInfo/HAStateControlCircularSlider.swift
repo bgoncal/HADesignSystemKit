@@ -238,6 +238,7 @@ public struct HAStateControlCircularSlider: View {
                     Text(secondary ?? " ")
                 }
                 .haFont(.system(size: 16, weight: .medium))
+                .haTextStyle(.primary, unless: isDisabled ? Color.secondary : labelColor)
             }
             .allowsHitTesting(target == .dual)
 
@@ -360,7 +361,7 @@ public struct HAStateControlCircularSlider: View {
 
 extension HAStateControlCircularSlider: FrontendComponent {
     public static var frontendComponentName: String { "ha-state-control-climate-temperature" }
-    public static var frontendComponentVersion: String { "2026-10-12" }
+    public static var frontendComponentVersion: String { "2026-12-27" }
 }
 
 #endif

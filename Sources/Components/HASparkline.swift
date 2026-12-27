@@ -19,7 +19,7 @@ public struct HASparkline: View {
     private let height: CGFloat
 
     /// - Parameters:
-    ///   - showsFill: Fades the area under the line out downwards, the frontend's gradient fill.
+    ///   - showsFill: Washes the area under the line with a tenth of its colour.
     ///   - height: Explicit, because a line with no intrinsic height collapses when the height
     ///     proposal is unbounded.
     public init(
@@ -47,16 +47,12 @@ public struct HASparkline: View {
             if showsFill {
                 context.fill(
                     Self.closed(line, in: rect),
-                    with: .linearGradient(
-                        Gradient(colors: [color.opacity(0.4), color.opacity(0)]),
-                        startPoint: CGPoint(x: 0, y: rect.minY),
-                        endPoint: CGPoint(x: 0, y: rect.maxY)
-                    )
+                    with: .color(color.opacity(0.1))
                 )
             }
             context.stroke(
                 line,
-                with: .color(color),
+                with: .color(color.opacity(0.8)),
                 style: StrokeStyle(lineWidth: Self.lineWidth, lineCap: .round, lineJoin: .round)
             )
         }
@@ -97,7 +93,7 @@ public struct HASparkline: View {
 
 extension HASparkline: FrontendComponent {
     public static var frontendComponentName: String { "hui-graph-base" }
-    public static var frontendComponentVersion: String { "2026-08-28" }
+    public static var frontendComponentVersion: String { "2026-12-27" }
 }
 
 #endif

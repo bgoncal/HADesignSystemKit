@@ -13,6 +13,8 @@ public struct HAMoreInfoLogbookEntry: Identifiable {
     public let causeName: String
     /// The time of day it happened at, as it is to be read.
     public let time: String?
+    /// Whether the entity went away, which its dot shows by being hollow.
+    public let isUnavailable: Bool
 
     public init(
         id: String,
@@ -20,7 +22,8 @@ public struct HAMoreInfoLogbookEntry: Identifiable {
         color: Color,
         cause: HALogbookCause? = nil,
         causeName: String = "",
-        time: String? = nil
+        time: String? = nil,
+        isUnavailable: Bool = false
     ) {
         self.id = id
         self.text = text
@@ -28,6 +31,7 @@ public struct HAMoreInfoLogbookEntry: Identifiable {
         self.cause = cause
         self.causeName = causeName
         self.time = time
+        self.isUnavailable = isUnavailable
     }
 }
 #endif

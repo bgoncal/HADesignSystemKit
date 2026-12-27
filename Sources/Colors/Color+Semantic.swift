@@ -196,6 +196,46 @@ public extension ShapeStyle where Self == Color {
         )
     }
 
+    /// The frontend's `--ha-color-border-primary-loud` (`primary-40` in both appearances): the
+    /// outline of a switch that is on.
+    static var haBorderPrimaryLoud: Color {
+        themed(
+            "ha-color-border-primary-loud",
+            light: srgb(0x00, 0x9A, 0xC7, opacity: 1),
+            dark: srgb(0x00, 0x9A, 0xC7, opacity: 1)
+        )
+    }
+
+    /// The frontend's `--ha-color-fill-disabled-quiet-resting` (`neutral-95` on light, `neutral-10`
+    /// on dark): the track of a switch that is off.
+    static var haDisabledQuietFill: Color {
+        themed(
+            "ha-color-fill-disabled-quiet-resting",
+            light: srgb(0xF3, 0xF3, 0xF3, opacity: 1),
+            dark: srgb(0x20, 0x20, 0x20, opacity: 1)
+        )
+    }
+
+    /// The frontend's `--ha-color-border-neutral-normal` (`neutral-60` on light, `neutral-50` on
+    /// dark): the outline of a switch that is off.
+    static var haBorderNeutralNormal: Color {
+        themed(
+            "ha-color-border-neutral-normal",
+            light: srgb(0x98, 0x98, 0x98, opacity: 1),
+            dark: srgb(0x7A, 0x7A, 0x7A, opacity: 1)
+        )
+    }
+
+    /// The frontend's `--ha-color-on-neutral-normal` (`neutral-40` on light, `neutral-60` on dark):
+    /// the thumb of a switch that is off.
+    static var haOnNeutralNormal: Color {
+        themed(
+            "ha-color-on-neutral-normal",
+            light: srgb(0x5E, 0x5E, 0x5E, opacity: 1),
+            dark: srgb(0x98, 0x98, 0x98, opacity: 1)
+        )
+    }
+
     /// The frontend's `--disabled-color`: the unfilled part of a control's track, and the fill of a
     /// control that is off. The `ha-control-*` components draw it at 20%.
     static var haDisabled: Color {

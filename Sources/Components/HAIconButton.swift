@@ -10,20 +10,28 @@ public struct HAIconButton: View {
 
     private let icon: MaterialDesignIcons
     private let label: String
+    private let color: Color?
     private let action: () -> Void
 
     /// - Parameters:
     ///   - label: The accessibility name. The frontend uses the same string as the button's title.
-    public init(icon: MaterialDesignIcons, label: String, action: @escaping () -> Void) {
+    ///   - color: The glyph's colour while the button can be used, instead of the secondary text's.
+    public init(
+        icon: MaterialDesignIcons,
+        label: String,
+        color: Color? = nil,
+        action: @escaping () -> Void
+    ) {
         self.icon = icon
         self.label = label
+        self.color = color
         self.action = action
     }
 
     public var body: some View {
         Button(action: action) {
             MaterialDesignIconsImage(icon: icon, size: 24)
-                .foregroundStyle(isEnabled ? textColors.secondary : Color.haDisabledText)
+                .foregroundStyle(isEnabled ? color ?? textColors.secondary : Color.haDisabledText)
                 .frame(width: 44, height: 44)
                 .contentShape(Circle())
         }
@@ -35,7 +43,7 @@ public struct HAIconButton: View {
 
 extension HAIconButton: FrontendComponent {
     public static var frontendComponentName: String { "ha-icon-button" }
-    public static var frontendComponentVersion: String { "2026-12-22" }
+    public static var frontendComponentVersion: String { "2026-12-27" }
 }
 
 #Preview {

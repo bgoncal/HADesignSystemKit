@@ -81,7 +81,8 @@ public struct HAAlarmPanelCard: View {
                     HAInput(
                         label: codeLabel,
                         text: $code,
-                        type: codeEntry == .number ? .numericPassword : .password
+                        type: codeEntry == .number ? .numericPassword : .password,
+                        canReveal: false
                     )
                     .frame(maxWidth: Self.codeFieldWidth)
                     .padding(DesignSystem.Spaces.one)

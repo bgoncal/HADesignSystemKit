@@ -12,43 +12,57 @@ public struct HALogbookList: View {
 
     private let days: [HALogbookListDay]
     private let onOpen: (HALogbookListEntry) -> Void
+    /// Inside of a card: the `list` layout at any width, each cause a badge beside the time.
+    private let isNarrow: Bool
 
     private static let horizontalPadding: CGFloat = 16
     private static let railWidth: CGFloat = 2
 
     public init(days: [HALogbookListDay], onOpen: @escaping (HALogbookListEntry) -> Void) {
+        self.init(days: days, isNarrow: false, onOpen: onOpen)
+    }
+
+    init(days: [HALogbookListDay], isNarrow: Bool, onOpen: @escaping (HALogbookListEntry) -> Void) {
         self.days = days
+        self.isNarrow = isNarrow
         self.onOpen = onOpen
     }
 
     private var isWide: Bool {
-        sizeClass == .regular
+        !isNarrow && sizeClass == .regular
     }
 
     public var body: some View {
-        LazyVStack(alignment: .leading, spacing: .zero) {
-            ForEach(days) { day in
-                // `h4.date`: medium, 8 above and 8 around.
-                Text(day.title)
-                    .haFont(.system(size: 14, weight: .medium))
-                    .padding(.horizontal, Self.horizontalPadding)
-                    .padding(.top, DesignSystem.Spaces.two)
-                    .padding(.bottom, DesignSystem.Spaces.one)
-                    .accessibilityAddTraits(.isHeader)
-                ForEach(Array(day.entries.enumerated()), id: \.element.id) { index, entry in
-                    let isFirst = index == 0, isLast = index + 1 == day.entries.count
-                    Button {
-                        onOpen(entry)
-                    } label: {
-                        if isWide {
-                            timelineRow(entry, isFirst: isFirst, isLast: isLast)
-                        } else {
-                            listRow(entry, isFirst: isFirst, isLast: isLast)
-                        }
+        // A card's rows are few, and its height has to be known before they are on screen.
+        if isNarrow {
+            VStack(alignment: .leading, spacing: .zero) { rows }
+        } else {
+            LazyVStack(alignment: .leading, spacing: .zero) { rows }
+        }
+    }
+
+    private var rows: some View {
+        ForEach(days) { day in
+            // `h4.date`: medium, 8 above and 8 around.
+            Text(day.title)
+                .haFont(.system(size: 14, weight: .medium))
+                .padding(.horizontal, Self.horizontalPadding)
+                .padding(.top, DesignSystem.Spaces.two)
+                .padding(.bottom, DesignSystem.Spaces.one)
+                .accessibilityAddTraits(.isHeader)
+            ForEach(Array(day.entries.enumerated()), id: \.element.id) { index, entry in
+                let isFirst = index == 0, isLast = index + 1 == day.entries.count
+                Button {
+                    onOpen(entry)
+                } label: {
+                    if isWide {
+                        timelineRow(entry, isFirst: isFirst, isLast: isLast)
+                    } else {
+                        listRow(entry, isFirst: isFirst, isLast: isLast)
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityElement(children: .combine)
                 }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .combine)
             }
         }
     }
@@ -81,12 +95,15 @@ public struct HALogbookList: View {
                         Text(entry.context ?? "")
                             .lineLimit(1)
                         Spacer(minLength: .zero)
+                        if isNarrow, let cause = entry.cause, let badge = cause.badge {
+                            HALogbookCauseBadge(cause: badge, name: cause.name ?? cause.phrase)
+                        }
                         Text(entry.time)
                             .monospacedDigit()
                     }
                     .haFont(.system(size: 12))
                     .haTextStyle(.secondary)
-                    if let cause = entry.cause {
+                    if !isNarrow, let cause = entry.cause {
                         causeLine(cause)
                     }
                 }
@@ -270,7 +287,7 @@ private let sampleDays = [
 
 extension HALogbookList: FrontendComponent {
     public static var frontendComponentName: String { "ha-logbook-renderer" }
-    public static var frontendComponentVersion: String { "2026-11-25" }
+    public static var frontendComponentVersion: String { "2026-12-27" }
 }
 
 #endif

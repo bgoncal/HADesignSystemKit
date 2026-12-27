@@ -8,6 +8,7 @@ import SwiftUI
 public struct HASwitchToggleStyle: ToggleStyle {
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.haComponentStyle) private var style
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reducesMotion
 
     private let width: CGFloat
@@ -50,22 +51,24 @@ public struct HASwitchToggleStyle: ToggleStyle {
         HStack(spacing: DesignSystem.Spaces.two) {
             configuration.label
             Capsule()
-                .fill(configuration.isOn ? Color.haPrimaryNormalFill : Color.haNeutralQuietFill)
+                .fill(configuration.isOn ? Color.haPrimaryNormalFill : Color.haDisabledQuietFill)
                 .overlay {
                     Capsule().strokeBorder(
-                        configuration.isOn ? Color.haPrimary : Color.haDisabled,
+                        configuration.isOn ? Color.haBorderPrimaryLoud : Color.haBorderNeutralNormal,
                         lineWidth: Self.borderWidth
                     )
                 }
                 .overlay(alignment: configuration.isOn ? .trailing : .leading) {
                     Circle()
-                        .fill(configuration.isOn ? Color.haPrimary : Color.haDisabled)
+                        .fill(configuration.isOn ? Color.haOnPrimaryNormal : Color.haOnNeutralNormal)
+                        // `--ha-box-shadow-s`.
+                        .shadow(color: .black.opacity(colorScheme == .dark ? 0.5 : 0.12), radius: 1.5, y: 1)
                         .frame(width: thumbSize, height: thumbSize)
                         .padding(.horizontal, (height - thumbSize) / 2)
                 }
                 .frame(width: width, height: height)
                 .animation(HAStateTransition.animation(reducesMotion: reducesMotion), value: configuration.isOn)
-                .opacity(isEnabled ? 1 : 0.5)
+                .opacity(isEnabled ? 1 : 0.3)
         }
         .contentShape(Rectangle())
         .onTapGesture {
@@ -106,7 +109,7 @@ public extension ToggleStyle where Self == HASwitchToggleStyle {
 
 extension HASwitchToggleStyle: FrontendComponent {
     public static var frontendComponentName: String { "ha-switch" }
-    public static var frontendComponentVersion: String { "2026-11-25" }
+    public static var frontendComponentVersion: String { "2026-12-27" }
 }
 
 #endif

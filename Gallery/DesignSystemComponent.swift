@@ -3378,22 +3378,38 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
             ]
         case .logbookCard:
             [
-                .init("Recent activity") {
+                .init("Several entities") {
                     HALogbookCard(
-                        title: "Logbook",
-                        entries: DesignSystemComponent.sampleLogbook,
-                        linkLabel: "Activity",
-                        onOpenLink: {}
+                        title: "Activity",
+                        days: DesignSystemComponent.sampleLogbookDays,
+                        layout: .list,
+                        linkLabel: "Open activity",
+                        onOpenLink: {},
+                        onSelect: { _ in }
+                    )
+                },
+                .init("One entity") {
+                    HALogbookCard(
+                        title: "Activity",
+                        days: DesignSystemComponent.sampleLogbookDays,
+                        layout: .inline,
+                        onSelect: { _ in }
                     )
                 },
                 .init("Without a title") {
-                    HALogbookCard(entries: Array(DesignSystemComponent.sampleLogbook.prefix(2)))
+                    HALogbookCard(
+                        days: DesignSystemComponent.sampleLogbookDays,
+                        layout: .inline,
+                        onSelect: { _ in }
+                    )
                 },
                 .init("Nothing to report") {
                     HALogbookCard(
-                        title: "Logbook",
-                        entries: [],
-                        emptyMessage: "No logbook entries found."
+                        title: "Activity",
+                        days: [],
+                        layout: .list,
+                        emptyMessage: "No logbook entries found.",
+                        onSelect: { _ in }
                     )
                 },
             ]
@@ -4533,7 +4549,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
                 subject: "Kitchen light",
                 value: "On",
                 context: "Kitchen ▸ Ceiling",
-                cause: .init(phrase: "By automation: ", name: "Evening lights"),
+                cause: .init(phrase: "By automation: ", name: "Evening lights", badge: .icon(.robotIcon)),
                 time: "9:41:07 AM",
                 color: .orange,
                 icon: .lightbulbIcon
@@ -4542,7 +4558,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
                 id: "2",
                 subject: "Notify on start",
                 value: "Triggered",
-                cause: .init(phrase: "Home Assistant starting"),
+                cause: .init(phrase: "Home Assistant starting", badge: .icon(.homeAssistantIcon)),
                 time: "9:30:12 AM",
                 color: .cyan,
                 icon: .robotIcon,
@@ -4720,25 +4736,6 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         ),
     ]
 
-    private static let sampleLogbook: [HALogbookEntry] = [
-        .init(id: "1", when: sampleDate, name: "Front door", message: "was opened", icon: .doorOpenIcon),
-        .init(
-            id: "2",
-            when: sampleDate.addingTimeInterval(-600),
-            name: "Kitchen light",
-            message: "was turned on by Bruno",
-            icon: .lightbulbOnIcon,
-            color: .haWarningColor
-        ),
-        .init(
-            id: "3",
-            when: sampleDate.addingTimeInterval(-3600),
-            name: "Alarm",
-            message: "changed to disarmed",
-            icon: .shieldOffOutlineIcon,
-            color: .haSuccessColor
-        ),
-    ]
     private static let sampleTimeZone = TimeZone(identifier: "UTC") ?? .gmt
 
     /// Shared by the segmented bar's variants so they differ only in the option being demonstrated.

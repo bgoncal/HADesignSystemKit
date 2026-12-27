@@ -17,8 +17,6 @@ struct HAButtonCardLayout: Layout {
 
     /// The space between the icon and the words (`ha-state-icon + span { margin-top: 8px }`).
     private let iconSpacing = DesignSystem.Spaces.one
-    /// The words keep this far from the card's sides.
-    private let textInset = DesignSystem.Spaces.one
     /// What the card is wide when it isn't told, which only happens outside of a dashboard.
     private let idealWidth: CGFloat = 240
 
@@ -45,7 +43,7 @@ struct HAButtonCardLayout: Layout {
                 subview.place(
                     at: CGPoint(x: bounds.midX, y: y),
                     anchor: .top,
-                    proposal: ProposedViewSize(width: max(0, bounds.width - 2 * textInset), height: height)
+                    proposal: ProposedViewSize(width: bounds.width, height: height)
                 )
                 y += height
             }
@@ -63,11 +61,10 @@ struct HAButtonCardLayout: Layout {
     private func metrics(width: CGFloat, height proposedHeight: CGFloat?, subviews: Subviews) -> Metrics {
         // `padding: 4% 0`: a percentage of the card's width, above and below.
         let padding = width * 0.04
-        let textWidth = max(0, width - 2 * textInset)
         let textHeights = subviews.indices.map { index in
             hasIcon && index == 0
                 ? 0
-                : subviews[index].sizeThatFits(ProposedViewSize(width: textWidth, height: nil)).height
+                : subviews[index].sizeThatFits(ProposedViewSize(width: width, height: nil)).height
         }
         let text = textHeights.reduce(0, +)
         let spacing = hasIcon && subviews.count > 1 ? iconSpacing : 0

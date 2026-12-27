@@ -10,10 +10,13 @@ public struct HALogbookListEntry: Identifiable {
         public let phrase: String
         /// The name written in the primary colour, when the cause is something with a name.
         public let name: String?
+        /// The cause as a badge, for the narrow rows of a card, which have no line for it.
+        public let badge: HALogbookCause?
 
-        public init(phrase: String, name: String? = nil) {
+        public init(phrase: String, name: String? = nil, badge: HALogbookCause? = nil) {
             self.phrase = phrase
             self.name = name
+            self.badge = badge
         }
     }
 

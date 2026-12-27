@@ -17,7 +17,9 @@ public struct HAMarkdownText: View {
 
     /// Indent per nesting level in a list, matching the step the frontend's `ul` gets from its
     /// default padding.
-    private static let listIndent: CGFloat = 16
+    /// The room a browser leaves beside a list for its markers (`padding-inline-start: 40px`).
+    private static let listIndent: CGFloat = 40
+    private static let markerSpacing = DesignSystem.Spaces.one
 
     private let blocks: [HAMarkdownBlock]
 
@@ -80,7 +82,7 @@ public struct HAMarkdownText: View {
     private func list(ordered: Bool, items: [HAMarkdownListItem]) -> some View {
         VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
             ForEach(Array(items.enumerated()), id: \.offset) { index, item in
-                HStack(alignment: .firstTextBaseline, spacing: DesignSystem.Spaces.one) {
+                HStack(alignment: .firstTextBaseline, spacing: Self.markerSpacing) {
                     // Numbered from the item's own marker and counted within its own level, so a
                     // bullet nested under "1." stays a bullet and the next numbered item is "2.".
                     marker(for: item, position: Self.number(of: item, at: index, in: items))
@@ -128,15 +130,19 @@ public struct HAMarkdownText: View {
                 size: 16
             )
             .haTextStyle(.secondary, unless: checked ? Color.haPrimary : nil)
+            // In the text's place, with no marker before it (`list-style: none`).
+            .padding(.leading, Self.listIndent)
         } else if ordered {
             Text("\(position).")
                 .haFont(.body)
-                .haSecondaryText()
+                .haThemedText()
                 .monospacedDigit()
+                .frame(minWidth: Self.listIndent - Self.markerSpacing, alignment: .trailing)
         } else {
             Text("•")
                 .haFont(.body)
-                .haSecondaryText()
+                .haThemedText()
+                .frame(minWidth: Self.listIndent - Self.markerSpacing, alignment: .trailing)
         }
     }
 
@@ -263,7 +269,7 @@ public struct HAMarkdownText: View {
 
 extension HAMarkdownText: FrontendComponent {
     public static var frontendComponentName: String { "ha-markdown" }
-    public static var frontendComponentVersion: String { "2026-08-28" }
+    public static var frontendComponentVersion: String { "2026-12-27" }
 }
 
 #endif
