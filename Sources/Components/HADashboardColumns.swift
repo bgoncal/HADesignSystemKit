@@ -8,29 +8,31 @@ public struct HADashboardColumns: Equatable, Sendable {
     public let available: Int
     /// The gap between two columns, and the margin either side of the view.
     public let spacing: CGFloat
+    /// What the view is measured with.
+    public let metrics: HADashboardColumnMetrics
 
     /// `--column-min-width`: a column narrower than this is not worth having.
-    public static var minimumColumnWidth: CGFloat { 320 }
+    public static var minimumColumnWidth: CGFloat { HADashboardColumnMetrics().minimumColumnWidth }
     /// `--column-max-width`: a column never grows past this; the view centers instead.
-    public static var maximumColumnWidth: CGFloat { 500 }
+    public static var maximumColumnWidth: CGFloat { HADashboardColumnMetrics().maximumColumnWidth }
     /// `--row-gap`: the space between two rows of sections.
-    public static var rowSpacing: CGFloat { DesignSystem.Spaces.three }
+    public static var rowSpacing: CGFloat { HADashboardColumnMetrics().rowSpacing }
 
     /// Below this width the frontend switches to its narrow gap.
     private static var narrowWidth: CGFloat { 600 }
-    private static var narrowSpacing: CGFloat { DesignSystem.Spaces.one }
-    private static var regularSpacing: CGFloat { DesignSystem.Spaces.four }
 
     /// - Parameters:
     ///   - width: The whole width the view has, margins included.
     ///   - maxColumns: The view's `max_columns`.
-    public init(width: CGFloat, maxColumns: Int) {
-        let spacing = width <= Self.narrowWidth ? Self.narrowSpacing : Self.regularSpacing
+    ///   - metrics: What a theme sets, or the frontend's defaults.
+    public init(width: CGFloat, maxColumns: Int, metrics: HADashboardColumnMetrics = .init()) {
+        let spacing = width <= Self.narrowWidth ? metrics.narrowColumnSpacing : metrics.columnSpacing
         // The margin either side is one gap, so the content is two gaps narrower than the view,
         // and n columns need n - 1 gaps between them.
-        let fitting = Int(((width - spacing) / (Self.minimumColumnWidth + spacing)).rounded(.down))
+        let fitting = Int(((width - spacing) / (metrics.minimumColumnWidth + spacing)).rounded(.down))
         self.available = min(max(fitting, 1), max(maxColumns, 1))
         self.spacing = spacing
+        self.metrics = metrics
     }
 
     /// How many columns the view lays out: no more than fit, and no more than its content fills.
@@ -45,6 +47,6 @@ public struct HADashboardColumns: Equatable, Sendable {
 
     /// The most the content of a view with `count` columns grows to before it centers.
     public func maximumContentWidth(count: Int) -> CGFloat {
-        CGFloat(count) * Self.maximumColumnWidth + CGFloat(count - 1) * spacing
+        CGFloat(count) * metrics.maximumColumnWidth + CGFloat(count - 1) * spacing
     }
 }

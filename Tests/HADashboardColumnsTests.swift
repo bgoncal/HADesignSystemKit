@@ -57,4 +57,44 @@ struct HADashboardColumnsTests {
         #expect(columns.maximumContentWidth(count: 1) == 500)
         #expect(columns.maximumContentWidth(count: 3) == CGFloat(3 * 500 + 2 * 32))
     }
+
+    /// A theme's own gaps and widths, in the version of the theme that is drawn.
+    @Test func aThemeSetsTheMeasures() {
+        let palette = HAThemePalette(
+            id: "columns",
+            light: [:],
+            dark: [:],
+            lightMetrics: HAThemeMetrics(lengths: [
+                "ha-view-sections-column-gap": 17,
+                "ha-view-sections-narrow-column-gap": 4,
+                "ha-view-sections-row-gap": 10,
+                "ha-view-sections-column-min-width": 200,
+                "ha-view-sections-column-max-width": 400,
+            ])
+        )
+        let metrics = HADashboardColumnMetrics(palette: palette, isDark: false)
+        #expect(metrics.rowSpacing == 10)
+        #expect(HADashboardColumns(width: 400, maxColumns: 4, metrics: metrics).spacing == 4)
+        // Three columns of 200 with four gaps of 17 are 668 wide.
+        #expect(HADashboardColumns(width: 667, maxColumns: 4, metrics: metrics).available == 2)
+        let columns = HADashboardColumns(width: 668, maxColumns: 4, metrics: metrics)
+        #expect(columns.available == 3)
+        #expect(columns.maximumContentWidth(count: 2) == CGFloat(2 * 400 + 17))
+        #expect(HADashboardColumnMetrics(palette: palette, isDark: true) == HADashboardColumnMetrics())
+    }
+
+    @Test func measuresThatCannotBeDrawnKeepTheDefault() {
+        let palette = HAThemePalette(
+            id: "wrong",
+            light: [:],
+            dark: [:],
+            lightMetrics: HAThemeMetrics(lengths: [
+                "ha-view-sections-column-gap": -5,
+                "ha-view-sections-column-min-width": 0,
+                "ha-view-sections-column-max-width": 0,
+            ])
+        )
+        #expect(HADashboardColumnMetrics(palette: palette, isDark: false) == HADashboardColumnMetrics())
+        #expect(HADashboardColumnMetrics(palette: nil, isDark: false) == HADashboardColumnMetrics())
+    }
 }
