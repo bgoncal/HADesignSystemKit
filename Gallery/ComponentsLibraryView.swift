@@ -8,7 +8,12 @@ import SwiftUI
 /// `design.home-assistant.io`. This is that gallery for the native components, and the pages there
 /// are what each port was checked against.
 public struct ComponentsLibraryView: View {
-    public init() {}
+    private let onButtonTap: ((DesignSystemComponent) -> Void)?
+
+    /// `onButtonTap` is told which button style was tapped, for a host that follows it.
+    public init(onButtonTap: ((DesignSystemComponent) -> Void)? = nil) {
+        self.onButtonTap = onButtonTap
+    }
 
     public var body: some View {
         List {
@@ -37,6 +42,9 @@ public struct ComponentsLibraryView: View {
                             }
                         }
                     }
+                    // Set here and not around the whole library: a pushed page does not take the
+                    // environment of the page that pushed it.
+                    .environment(\.onGalleryButtonTap, onButtonTap)
                 } label: {
                     Text(category.title)
                 }

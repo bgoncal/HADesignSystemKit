@@ -4754,11 +4754,11 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
     /// Buttons all support the same states, so each style demonstrates the same set rather than
     /// repeating a bespoke list nine times.
     private func buttonVariants(
-        applyingStyle: (Button<Text>) -> some View
+        applyingStyle: @escaping (Button<Text>) -> some View
     ) -> [DesignSystemComponentVariant] {
         [
-            .init("Enabled") { applyingStyle(Button(title) {}) },
-            .init("Disabled") { applyingStyle(Button(title) {}).disabled(true) },
+            .init("Enabled") { GalleryButton(self, style: applyingStyle) },
+            .init("Disabled") { GalleryButton(self, style: applyingStyle).disabled(true) },
         ]
     }
 }
