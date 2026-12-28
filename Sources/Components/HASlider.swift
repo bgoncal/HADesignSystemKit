@@ -124,18 +124,21 @@ public struct HASlider: View {
                     .offset(x: (proxy.size.width - Self.thumbSize) * fraction)
             }
             .frame(height: Self.touchHeight)
-            .contentShape(Rectangle())
-            .gesture(
-                DragGesture(minimumDistance: 0)
-                    .onChanged { drag in
-                        self.drag(to: value(at: drag.location.x, width: proxy.size.width))
-                    }
-                    .onEnded { drag in
-                        dragged = nil
-                        onChange(value(at: drag.location.x, width: proxy.size.width))
+            .overlay {
+                HASliderTouches(
+                    isDisabled: isDisabled,
+                    onMove: { touch in
+                        drag(to: value(at: touch.x, width: proxy.size.width))
                     },
-                including: isDisabled ? .none : .all
-            )
+                    onRelease: { touch in
+                        dragged = nil
+                        onChange(value(at: touch.x, width: proxy.size.width))
+                    },
+                    onCancel: {
+                        dragged = nil
+                    }
+                )
+            }
         }
         .frame(height: Self.touchHeight)
         // In its layout the slider is as tall as its track, as in the frontend, which takes the

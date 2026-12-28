@@ -4,7 +4,8 @@ import SwiftUI
 /// The chunky track-and-bar slider the dashboard uses for brightness, volume and position. The
 /// SwiftUI counterpart of the frontend's `ha-control-slider`.
 ///
-/// Dragging anywhere on the track moves the value — the whole bar is the control, not a thumb on it.
+/// Dragging along it anywhere on the track moves the value — the whole bar is the control, not a thumb
+/// on it. A drag across it scrolls the page.
 /// The value maths lives in ``HASliderScale`` so it can be tested apart from the drawing.
 public struct HAControlSlider: View {
     @Environment(\.haRadii) private var radii
@@ -32,6 +33,8 @@ public struct HAControlSlider: View {
     private let thickness: CGFloat
     private let cornerRadius: CGFloat
     @Binding private var value: Double
+    /// The value a drag started from, to go back to when it is cancelled.
+    @State private var beforeDrag: Double?
 
     /// - Parameters:
     ///   - showsHandle: Draws a white grip inside the bar's leading edge, for a slider whose fill
@@ -102,23 +105,26 @@ public struct HAControlSlider: View {
                     fill(length: length, fraction: fraction)
                 }
             }
-            .contentShape(Rectangle())
-            .gesture(
-                DragGesture(minimumDistance: 0)
-                    .onChanged { drag in
-                        guard !isDisabled else { return }
-                        let position = vertical
-                            ? 1 - (drag.location.y / length)
-                            : drag.location.x / length
-                        let dragged = scale.stepped(
-                            scale.value(atPercentage: Swift.min(Swift.max(position, 0), 1))
-                        )
-                        if let haptic = HASliderHaptics.haptic(from: value, to: dragged, scale: scale) {
-                            HADesignSystemEnvironment.current.playHaptic(haptic)
+            .overlay {
+                HASliderTouches(
+                    vertical: vertical,
+                    isDisabled: isDisabled,
+                    onMove: { touch in
+                        beforeDrag = beforeDrag ?? value
+                        drag(to: touch, length: length)
+                    },
+                    onRelease: { touch in
+                        beforeDrag = nil
+                        drag(to: touch, length: length)
+                    },
+                    onCancel: {
+                        if let beforeDrag {
+                            value = beforeDrag
                         }
-                        value = dragged
+                        beforeDrag = nil
                     }
-            )
+                )
+            }
         }
         .frame(
             width: vertical ? thickness : nil,
@@ -137,6 +143,15 @@ public struct HAControlSlider: View {
             @unknown default: break
             }
         }
+    }
+
+    private func drag(to touch: CGPoint, length: CGFloat) {
+        let position = vertical ? 1 - (touch.y / length) : touch.x / length
+        let dragged = scale.stepped(scale.value(atPercentage: Swift.min(Swift.max(position, 0), 1)))
+        if let haptic = HASliderHaptics.haptic(from: value, to: dragged, scale: scale) {
+            HADesignSystemEnvironment.current.playHaptic(haptic)
+        }
+        value = dragged
     }
 
     @ViewBuilder
