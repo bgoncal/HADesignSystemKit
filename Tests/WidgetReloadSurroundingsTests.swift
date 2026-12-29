@@ -21,16 +21,20 @@ struct WidgetReloadSurroundingsTests {
         #expect(covered == 300 * 150 - control.width * control.height)
     }
 
-    /// The energy widget has two, side by side: what is between them reloads too.
-    @Test func severalControlsAreLeftOutAsOne() {
+    /// The energy widget has one at each end of its header, and what is between them is not a control.
+    @Test func whatIsBetweenTwoControlsIsNotAControl() {
         let period = CGRect(x: 10, y: 0, width: 40, height: 20)
-        let time = CGRect(x: 100, y: 0, width: 50, height: 20)
+        let time = CGRect(x: 100, y: 2, width: 50, height: 14)
 
         let rects = WidgetReloadSurroundings.rects(around: [period, time], in: Self.size)
 
-        #expect(!rects.contains { $0.contains(CGPoint(x: 75, y: 10)) })
-        #expect(rects.contains { $0.contains(CGPoint(x: 5, y: 10)) })
-        #expect(rects.contains { $0.contains(CGPoint(x: 200, y: 10)) })
+        for control in [period, time] {
+            #expect(rects.allSatisfy { !$0.insetBy(dx: 0.01, dy: 0.01).intersects(control) })
+        }
+        let covered = rects.map { $0.width * $0.height }.reduce(0, +)
+        let expected: CGFloat = 300 * 150 - 40 * 20 - 50 * 14
+        #expect(covered == expected)
+        #expect(rects.contains { $0.contains(CGPoint(x: 75, y: 10)) })
     }
 
     @Test func withoutAControlTheyAreTheWholeWidget() {
