@@ -42,6 +42,7 @@ public struct WidgetCalendarEventRowView: View {
                     .foregroundStyle(.primary)
                     .lineLimit(1)
                     .truncationMode(.tail)
+                    .widgetReloadingValue()
                 Text(verbatim: WidgetCalendarText.subtitle(
                     for: event,
                     relativeTo: referenceDate,
@@ -54,6 +55,7 @@ public struct WidgetCalendarEventRowView: View {
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .truncationMode(.tail)
+                .widgetReloadingValue()
             }
             Spacer(minLength: 0)
         }

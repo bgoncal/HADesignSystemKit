@@ -8,6 +8,10 @@ import SwiftUI
 /// Every widget that can be reloaded shows this pair, and the pair is one control — the widget wraps
 /// it in whatever performs the reload, which is why the button itself isn't here.
 public struct WidgetRefreshLabel: View {
+    /// How far a reload control fades once it was tapped.
+    static let reloadingOpacity = 0.4
+
+    @Environment(\.widgetIsReloading) private var isReloading
     private let date: Date
     private let font: Font
     /// `nil` uses the secondary content style, which is what most widgets want.
@@ -28,6 +32,7 @@ public struct WidgetRefreshLabel: View {
         }
         .foregroundStyle(color ?? Color.secondary)
         .lineLimit(1)
+        .opacity(isReloading ? Self.reloadingOpacity : 1)
     }
 }
 

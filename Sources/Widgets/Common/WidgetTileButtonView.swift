@@ -85,13 +85,8 @@ public struct WidgetTileButtonView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(Self.secondaryMinimumScale)
                 .truncationMode(.tail)
-                .modify { view in
-                    if #available(iOS 17, *) {
-                        view.invalidatableContent()
-                    } else {
-                        view
-                    }
-                }
+                .widgetRollingText(subtitle)
+                .widgetReloadingValue()
         }
     }
 

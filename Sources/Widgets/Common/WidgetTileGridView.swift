@@ -73,7 +73,9 @@ public struct WidgetTileGridView<Item: WidgetTileRepresentable>: View {
         let spacing = WidgetTileLayout.gridSpacing(for: style)
         let measuredRowHeight = rowHeight(sizeStyle: style, in: availableHeight)
         return VStack(alignment: .leading, spacing: spacing) {
-            ForEach(Array(rows.enumerated()), id: \.element) { rowIndex, column in
+            // By position, not by content: a row that changes with its states would be a new row, and its
+            // tiles would fade into place instead of rolling to their new states.
+            ForEach(Array(rows.enumerated()), id: \.offset) { rowIndex, column in
                 HStack(spacing: spacing) {
                     ForEach(Array(column.enumerated()), id: \.element.id) { itemIndex, item in
                         tileContent(item, style, AnyView(tile(for: item, sizeStyle: style)))

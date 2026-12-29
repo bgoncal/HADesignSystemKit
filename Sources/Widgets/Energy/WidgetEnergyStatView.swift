@@ -60,6 +60,7 @@ public struct WidgetEnergyStatView: View {
                 Text(verbatim: value)
                     .font(density.valueFont)
                     .foregroundStyle(color)
+                    .widgetRollingText(value)
                 if let unit {
                     Text(verbatim: unit)
                         .font(.system(size: density.unitSize, weight: .medium))
@@ -72,6 +73,7 @@ public struct WidgetEnergyStatView: View {
             }
             .lineLimit(1)
             .minimumScaleFactor(0.6)
+            .widgetReloadingValue()
 
             HStack(spacing: 4) {
                 Image(

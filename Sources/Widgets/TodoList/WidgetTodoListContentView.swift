@@ -34,6 +34,7 @@ public struct WidgetTodoListContentView: View {
     /// The height of a summary's capitals at the reader's text size: SF's 0.705 em of the body
     /// style's 17pt, scaled with Dynamic Type. The checkbox is centred on it.
     @ScaledMetric(relativeTo: .body) private var summaryCapHeight: CGFloat = 12
+    @Environment(\.widgetIsReloading) private var isReloading
 
     public init(
         title: String,
@@ -123,6 +124,7 @@ public struct WidgetTodoListContentView: View {
                     Image(systemSymbol: .arrowClockwiseCircle)
                         .foregroundStyle(.secondary)
                         .font(sizeStyle.controlFont)
+                        .opacity(isReloading ? WidgetRefreshLabel.reloadingOpacity : 1)
                 ))
                 addControl(AnyView(
                     Image(systemSymbol: .plusCircleFill)
@@ -140,6 +142,7 @@ public struct WidgetTodoListContentView: View {
                 Text(verbatim: strings.allDone)
                     .font(sizeStyle.summaryFont)
                     .foregroundStyle(.secondary)
+                    .widgetReloadingValue()
                     .frame(height: 40)
             } else if sizeStyle.dropsRowsToFit {
                 // The most rows that fit whole: every row, then one fewer, and so on.
@@ -201,6 +204,7 @@ public struct WidgetTodoListContentView: View {
                         .lineLimit(sizeStyle.summaryLineLimit(hasDueText: item.dueText != nil))
                         .minimumScaleFactor(sizeStyle.minimumScaleFactor)
                         .truncationMode(.tail)
+                        .widgetReloadingValue()
                         .alignmentGuide(Self.capCenter, computeValue: Self.capCenter(in:))
                     if let dueText = item.dueText {
                         dueLine(text: dueText, isOverdue: item.isOverdue)
@@ -227,6 +231,7 @@ public struct WidgetTodoListContentView: View {
                 .foregroundStyle(isOverdue ? Color.orange : .secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(sizeStyle.minimumScaleFactor)
+                .widgetReloadingValue()
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
     }

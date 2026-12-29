@@ -97,6 +97,7 @@ public struct WidgetEnergyMediumContentView: View {
                 periodRange: periodRange
             )
             .frame(maxHeight: .infinity)
+            .widgetReloadingValue()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding(DesignSystem.Spaces.two)
@@ -117,6 +118,8 @@ public struct WidgetEnergyMediumContentView: View {
                     // amount rather than as a clipped one. So it shrinks instead of truncating,
                     // and takes its width before the figures beside it do.
                     .minimumScaleFactor(0.5)
+                    .widgetRollingText(costText)
+                    .widgetReloadingValue()
 
                 // The cost already claims a line, so period and time share the next one.
                 HStack(spacing: DesignSystem.Spaces.half) {
@@ -153,6 +156,8 @@ public struct WidgetEnergyMediumContentView: View {
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(WidgetEnergyPalette.primaryText)
                     .minimumScaleFactor(0.5)
+                    .widgetRollingText(costText)
+                    .widgetReloadingValue()
             }
         }
         .lineLimit(1)

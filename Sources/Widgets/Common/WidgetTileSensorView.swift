@@ -51,6 +51,8 @@ public struct WidgetTileSensorView: View {
             .multilineTextAlignment(.leading)
             .foregroundStyle(model.useCustomColors ? model.textColor : Color(uiColor: .label))
             .lineLimit(1)
+            .widgetRollingText(model.title)
+            .widgetReloadingValue()
     }
 
     @ViewBuilder

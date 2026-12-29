@@ -231,6 +231,7 @@ public struct WidgetCalendarContentView: View {
         Text(verbatim: strings.noEvents)
             .font(DesignSystem.Font.caption)
             .foregroundStyle(.secondary)
+            .widgetReloadingValue()
     }
 
     private func row(for event: WidgetCalendarEventModel, showsDay: Bool) -> AnyView {
