@@ -31,6 +31,8 @@ final class HAMapCoordinator: NSObject, MKMapViewDelegate, UIGestureRecognizerDe
 
     var onSelect: (HAMapPlace) -> Void = { _ in }
     var onDeselect: () -> Void = {}
+    /// Takes where the map was tapped, on a map a place is picked on.
+    var onPick: ((_ latitude: Double, _ longitude: Double) -> Void)?
 
     private weak var mapView: MKMapView?
     private var places: [HAMapPlace] = []
@@ -51,7 +53,7 @@ final class HAMapCoordinator: NSObject, MKMapViewDelegate, UIGestureRecognizerDe
     func attach(to mapView: MKMapView) {
         self.mapView = mapView
         mapView.delegate = self
-        let tap = UITapGestureRecognizer(target: self, action: #selector(didTapMap))
+        let tap = UITapGestureRecognizer(target: self, action: #selector(didTapMap(_:)))
         tap.delegate = self
         mapView.addGestureRecognizer(tap)
     }
@@ -296,8 +298,22 @@ final class HAMapCoordinator: NSObject, MKMapViewDelegate, UIGestureRecognizerDe
     // MARK: - Taps and moves
 
     /// A tap on the map away from any marker.
-    @objc private func didTapMap() {
+    @objc private func didTapMap(_ recognizer: UITapGestureRecognizer) {
+        guard let mapView else {
+            return
+        }
+        didTap(at: recognizer.location(in: mapView))
+    }
+
+    func didTap(at point: CGPoint) {
         onDeselect()
+        guard let onPick, let mapView else {
+            return
+        }
+        // The place goes to the finger, and not the map to the place.
+        isFitPaused = true
+        let coordinate = mapView.convert(point, toCoordinateFrom: mapView)
+        onPick(coordinate.latitude, coordinate.longitude)
     }
 
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {

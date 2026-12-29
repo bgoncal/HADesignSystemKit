@@ -22,6 +22,7 @@ public struct HAMap: View {
     private let labels: Labels
     private let onSelect: (HAMapPlace) -> Void
     private let onDeselect: () -> Void
+    private let onPick: ((_ latitude: Double, _ longitude: Double) -> Void)?
 
     /// Moves on each Reset focus.
     @State private var resetRequests = 0
@@ -41,6 +42,8 @@ public struct HAMap: View {
     ///   - bottomInset: how much of the map's foot something covers, which fits leave free.
     ///   - showsControls: the map dashboard's Reset focus button.
     ///   - onDeselect: a tap on the map away from any marker.
+    ///   - onPick: where on the map was tapped, for a map a place is picked on (the frontend's
+    ///     `pin-on-click`). The map then stays where it is, whatever moves on it.
     public init(
         places: [HAMapPlace],
         selectedID: String? = nil,
@@ -48,7 +51,8 @@ public struct HAMap: View {
         showsControls: Bool = false,
         labels: Labels = Labels(),
         onSelect: @escaping (HAMapPlace) -> Void = { _ in },
-        onDeselect: @escaping () -> Void = {}
+        onDeselect: @escaping () -> Void = {},
+        onPick: ((_ latitude: Double, _ longitude: Double) -> Void)? = nil
     ) {
         self.places = places
         self.selectedID = selectedID
@@ -57,6 +61,7 @@ public struct HAMap: View {
         self.labels = labels
         self.onSelect = onSelect
         self.onDeselect = onDeselect
+        self.onPick = onPick
     }
 
     public var body: some View {
@@ -72,7 +77,8 @@ public struct HAMap: View {
                 ),
                 resetRequests: resetRequests,
                 onSelect: onSelect,
-                onDeselect: onDeselect
+                onDeselect: onDeselect,
+                onPick: onPick
             )
             .ignoresSafeArea()
         }

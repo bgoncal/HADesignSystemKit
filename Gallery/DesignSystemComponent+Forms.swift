@@ -120,6 +120,35 @@ extension DesignSystemComponent {
                     )
                 },
             ]
+        case .locationInput:
+            // The map draws its tiles from the network: the pictures are of the numbers alone.
+            [
+                .init("Place") {
+                    HALocationInput(
+                        label: "Location",
+                        value: .constant(HALocation(latitude: 52.3731, longitude: 4.8922)),
+                        helper: "Where the weather is read for",
+                        showsMap: false
+                    )
+                },
+                .init("With a radius") {
+                    HALocationInput(
+                        label: "Location",
+                        value: .constant(HALocation(latitude: 52.3731, longitude: 4.8922, radius: 150)),
+                        showsRadius: true,
+                        showsMap: false
+                    )
+                },
+                .init("Radius read only") {
+                    HALocationInput(
+                        label: "Location",
+                        value: .constant(HALocation(latitude: 52.3731, longitude: 4.8922, radius: 150)),
+                        showsRadius: true,
+                        isRadiusReadOnly: true,
+                        showsMap: false
+                    )
+                },
+            ]
         case .pickerList:
             [
                 .init("Items, one ticked") {

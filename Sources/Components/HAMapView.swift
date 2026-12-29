@@ -13,6 +13,7 @@ struct HAMapView: UIViewRepresentable {
     let resetRequests: Int
     let onSelect: (HAMapPlace) -> Void
     let onDeselect: () -> Void
+    var onPick: ((_ latitude: Double, _ longitude: Double) -> Void)?
 
     func makeCoordinator() -> HAMapCoordinator {
         HAMapCoordinator()
@@ -37,6 +38,7 @@ struct HAMapView: UIViewRepresentable {
         let coordinator = context.coordinator
         coordinator.onSelect = onSelect
         coordinator.onDeselect = onDeselect
+        coordinator.onPick = onPick
         coordinator.update(
             places: places,
             selectedID: selectedID,

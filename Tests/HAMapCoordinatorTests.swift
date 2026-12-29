@@ -120,6 +120,39 @@ struct HAMapCoordinatorTests {
         print("MAPBENCH zones=\(zones) views: \(images.count) annotation views, \(looks.count) marker pictures drawn")
     }
 
+    /// Where the map is tapped is where the place goes, and the map does not follow it.
+    @Test func aTapPicksWhereItIsAndLeavesTheMapThere() throws {
+        update([HAMapFixtures.zone("zone.home", latitude: 52, longitude: 4, radius: 100)])
+        coordinator.didLayout()
+        var picked: (latitude: Double, longitude: Double)?
+        coordinator.onPick = { picked = ($0, $1) }
+        let center = mapView.region.center
+        let point = CGPoint(x: 300, y: 80)
+        let tapped = mapView.convert(point, toCoordinateFrom: mapView)
+
+        coordinator.didTap(at: point)
+
+        let place = try #require(picked)
+        #expect(place.latitude == tapped.latitude)
+        #expect(place.longitude == tapped.longitude)
+        update([HAMapFixtures.zone(
+            "zone.home",
+            latitude: place.latitude,
+            longitude: place.longitude,
+            radius: 100
+        )])
+        #expect(abs(mapView.region.center.latitude - center.latitude) < 0.000001)
+        #expect(abs(mapView.region.center.longitude - center.longitude) < 0.000001)
+    }
+
+    @Test func aTapOnAMapNothingIsPickedOnOnlyDeselects() {
+        update(HAMapFixtures.home(zones: 5))
+        var deselections = 0
+        coordinator.onDeselect = { deselections += 1 }
+        coordinator.didTap(at: CGPoint(x: 10, y: 10))
+        #expect(deselections == 1)
+    }
+
     @Test func aZoneThatChangesIsTheOnlyCircleReplaced() {
         var places = HAMapFixtures.home(zones: 50)
         update(places)
@@ -134,8 +167,10 @@ struct HAMapCoordinatorTests {
         // Where it was among the others, which are the ones that were there.
         let after = mapView.overlays
         #expect((after[7] as? MKCircle)?.radius == 250)
-        #expect(after.map(ObjectIdentifier.init).enumerated().filter { $0.offset != 7 }.map(\.element)
-            == before.enumerated().filter { $0.offset != 7 }.map(\.element))
+        #expect(
+            after.map(ObjectIdentifier.init).enumerated().filter { $0.offset != 7 }.map(\.element)
+                == before.enumerated().filter { $0.offset != 7 }.map(\.element)
+        )
     }
 
     @Test func aPlaceThatGoesTakesItsMarkerAndCircleAndNoOthers() {
@@ -214,8 +249,10 @@ struct HAMapCoordinatorTests {
     }
 
     @Test func aCircleIsDrawnInAFifthOfItsColourWithAnEdgeOfIt() throws {
-        update([HAMapFixtures.zone(color: Color(red: 1, green: 0, blue: 0)), HAMapFixtures.person(radius: 5)],
-               selectedID: "person.anne")
+        update(
+            [HAMapFixtures.zone(color: Color(red: 1, green: 0, blue: 0)), HAMapFixtures.person(radius: 5)],
+            selectedID: "person.anne"
+        )
         let renderers = mapView.overlays.map { coordinator.mapView(mapView, rendererFor: $0) as? MKCircleRenderer }
         let zone = try #require(renderers.first ?? nil)
         #expect(zone.fillColor == UIColor(red: 1, green: 0, blue: 0, alpha: 0.2))

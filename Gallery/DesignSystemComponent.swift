@@ -237,6 +237,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
     case dateTimeInput
     case colorInput
     case colorTemperatureInput
+    case locationInput
     case pickerList
     case pickerField
     case multiPickerField
@@ -487,6 +488,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .dateTimeInput: HADateTimeInput.frontendComponentName
         case .colorInput: HAColorInput.frontendComponentName
         case .colorTemperatureInput: HAColorTemperatureInput.frontendComponentName
+        case .locationInput: HALocationInput.frontendComponentName
         case .pickerList: HAPickerList.frontendComponentName
         case .pickerField: HAPickerField.frontendComponentName
         case .multiPickerField: HAMultiPickerField.frontendComponentName
@@ -732,6 +734,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .dateTimeInput: HADateTimeInput.frontendComponentVersion
         case .colorInput: HAColorInput.frontendComponentVersion
         case .colorTemperatureInput: HAColorTemperatureInput.frontendComponentVersion
+        case .locationInput: HALocationInput.frontendComponentVersion
         case .pickerList: HAPickerList.frontendComponentVersion
         case .pickerField: HAPickerField.frontendComponentVersion
         case .multiPickerField: HAMultiPickerField.frontendComponentVersion
@@ -978,6 +981,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .dateTimeInput: "Date Time Input"
         case .colorInput: "Color Input"
         case .colorTemperatureInput: "Color Temperature Input"
+        case .locationInput: "Location Input"
         case .pickerList: "Picker List"
         case .pickerField: "Picker Field"
         case .multiPickerField: "Multi Picker Field"
@@ -1025,7 +1029,8 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
              .textArea, .codeEditor, .inputHelperText, .switchField, .radioGroup, .checkboxList, .numberInput,
              .dateTimeInput,
              .colorInput,
-             .colorTemperatureInput, .pickerList, .pickerField, .multiPickerField, .targetPicker, .iconPicker,
+             .colorTemperatureInput, .locationInput, .pickerList, .pickerField, .multiPickerField, .targetPicker,
+             .iconPicker,
              .formExpandable, .sortableRows, .imageCropper, .platformFields:
             .inputs
         case .card, .floatingPanel, .sectionTitle, .sectionPill, .settingsRow, .faded, .collapsible,
@@ -4393,7 +4398,8 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
              .moreInfoAlarmStatus, .moreInfoCalendar:
             moreInfoVariants
         case .textArea, .codeEditor, .inputHelperText, .switchField, .radioGroup, .checkboxList, .numberInput,
-             .dateTimeInput, .colorInput, .colorTemperatureInput, .pickerList, .pickerField, .multiPickerField,
+             .dateTimeInput, .colorInput, .colorTemperatureInput, .locationInput, .pickerList, .pickerField,
+             .multiPickerField,
              .targetPicker, .iconPicker, .formExpandable, .sortableRows, .imageCropper, .platformFields:
             formVariants
         case .listItemBase, .startupProgressStatus, .startupProgressList:
