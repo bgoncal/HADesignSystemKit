@@ -18,7 +18,6 @@ public struct WidgetEntityToggleStyle: ToggleStyle {
         } label: {
             configuration.label
                 .environment(\.widgetToggleColor, configuration.isOn ? onColor : offColor)
-                .opacity(configuration.isOn ? 1 : 0.65)
         }
         .buttonStyle(.plain)
         .disabled(configuration.isOn != initialIsOn)
