@@ -11,6 +11,10 @@ import SwiftUI
 ///
 /// Its blocks are set where `multilineTextAlignment(_:)` says, as the frontend's follow
 /// `text-align`: centred in the header of a view, leading anywhere else.
+///
+/// A picture is fetched by the `haMarkdownImageLoader` of the environment, and is its alternative
+/// text without one. The text can be selected and copied, as the frontend's can, where
+/// `textSelection(.enabled)` says so.
 public struct HAMarkdownText: View {
     @Environment(\.haRadii) private var radii
     @Environment(\.multilineTextAlignment) private var textAlignment
@@ -76,6 +80,8 @@ public struct HAMarkdownText: View {
                 .frame(height: DesignSystem.Border.Width.default)
         case let .table(headers, rows):
             table(headers: headers, rows: rows)
+        case let .image(image):
+            HAMarkdownImageView(image: image)
         }
     }
 

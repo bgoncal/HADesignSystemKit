@@ -7,6 +7,9 @@ import Foundation
 /// Inline syntax — emphasis, code spans, links — is deliberately *not* modelled here. It stays in
 /// the text of each block and is handed to `AttributedString`'s Markdown parser at render time,
 /// which handles it well; it is only block structure that it drops.
+///
+/// A picture is the exception. Text cannot hold one, so a paragraph is cut where it has a picture,
+/// which becomes a block of its own between the text before it and the text after.
 public enum HAMarkdownBlock: Equatable, Sendable {
     case heading(level: Int, text: String)
     case paragraph(String)
@@ -16,6 +19,8 @@ public enum HAMarkdownBlock: Equatable, Sendable {
     /// A thematic break — `---`, `***` or `___`.
     case rule
     case table(headers: [String], rows: [[String]])
+    /// A picture a paragraph had: `![alt](address)`.
+    case image(HAMarkdownImage)
 }
 
 extension HAMarkdownBlock: FrontendComponent {

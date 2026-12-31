@@ -3188,6 +3188,15 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
                 .init("Thematic break") {
                     HAMarkdownText("Above\n\n---\n\nBelow")
                 },
+                .init("A picture, fetched by what the environment names") {
+                    HAMarkdownText("Scan the code:\n![The pairing code](/api/pairing.svg)\nIt is valid for an hour.")
+                        .environment(\.haMarkdownImageLoader, HAMarkdownImageLoader(cached: { _ in
+                            DesignSystemComponent.sampleMarkdownPicture
+                        }, load: { _ in nil }))
+                },
+                .init("A picture nothing fetches is its alternative text") {
+                    HAMarkdownText("Scan the code:\n![The pairing code](/api/pairing.svg)")
+                },
             ]
         case .qrCode:
             [
@@ -4674,6 +4683,28 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
 
     /// 2026-08-29 09:41:07 UTC, pinned so the clock records the same time on every run.
     static let sampleDate = Date(timeIntervalSince1970: 1_787_996_467)
+
+    /// A picture for the Markdown that shows one: a square of modules, as a pairing code is.
+    static let sampleMarkdownPicture: UIImage = {
+        let modules = 9
+        let moduleSize: CGFloat = 12
+        let side = CGFloat(modules) * moduleSize
+        return UIGraphicsImageRenderer(size: CGSize(width: side, height: side)).image { context in
+            UIColor.white.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: side, height: side))
+            UIColor.black.setFill()
+            for row in 1 ..< modules - 1 {
+                for column in 1 ..< modules - 1 where (row * 3 + column * 5) % 4 < 2 {
+                    context.fill(CGRect(
+                        x: CGFloat(column) * moduleSize,
+                        y: CGFloat(row) * moduleSize,
+                        width: moduleSize,
+                        height: moduleSize
+                    ))
+                }
+            }
+        }
+    }()
 
     /// 21 December 2026, noon UTC: the day the month grid marks as today.
     static let calendarToday = Date(timeIntervalSince1970: 1_797_854_400)

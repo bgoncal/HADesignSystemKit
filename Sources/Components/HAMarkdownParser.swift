@@ -61,8 +61,8 @@ public enum HAMarkdownParser {
                 index = next
                 continue
             }
-            let (block, next) = parseParagraph(lines, from: index)
-            blocks.append(block)
+            let (paragraph, next) = parseParagraph(lines, from: index)
+            blocks.append(contentsOf: paragraph)
             index = next
         }
         return blocks
@@ -267,7 +267,7 @@ public enum HAMarkdownParser {
 
     // MARK: - Paragraphs
 
-    private static func parseParagraph(_ lines: [String], from start: Int) -> (HAMarkdownBlock, Int) {
+    private static func parseParagraph(_ lines: [String], from start: Int) -> ([HAMarkdownBlock], Int) {
         var body: [String] = []
         var index = start
         while index < lines.count {
@@ -285,7 +285,146 @@ public enum HAMarkdownParser {
         }
         // Soft line breaks inside a paragraph are spaces, not newlines. `breaks: true` would make
         // them hard breaks, but the frontend leaves that off for `ha-markdown` by default.
-        return (.paragraph(body.joined(separator: " ")), index)
+        return (cutAtImages(body.joined(separator: " ")), index)
+    }
+
+    // MARK: - Images
+
+    /// A paragraph cut at its pictures: the text before one, the picture, the text after it.
+    ///
+    /// What is written as code (`` `![alt](address)` ``) or escaped (`\![`) is text and stays text.
+    static func cutAtImages(_ text: String) -> [HAMarkdownBlock] {
+        var blocks: [HAMarkdownBlock] = []
+        var pending = ""
+        var index = text.startIndex
+
+        func endText() {
+            let trimmed = pending.trimmingCharacters(in: .whitespaces)
+            if !trimmed.isEmpty {
+                blocks.append(.paragraph(trimmed))
+            }
+            pending = ""
+        }
+
+        while index < text.endIndex {
+            let character = text[index]
+            if character == "\\" {
+                // An escaped character is never the start of anything.
+                let next = text.index(index, offsetBy: 2, limitedBy: text.endIndex) ?? text.endIndex
+                pending += text[index ..< next]
+                index = next
+            } else if character == "`" {
+                let end = codeSpanEnd(in: text, from: index)
+                pending += text[index ..< end]
+                index = end
+            } else if let (image, end) = linkedImage(in: text, at: index) ?? image(in: text, at: index) {
+                endText()
+                blocks.append(.image(image))
+                index = end
+            } else {
+                pending.append(character)
+                index = text.index(after: index)
+            }
+        }
+        endText()
+        return blocks
+    }
+
+    /// Where the code span that opens at a run of backticks ends: after the next run as long. A run
+    /// that nothing closes is only itself.
+    private static func codeSpanEnd(in text: String, from start: String.Index) -> String.Index {
+        let opening = text[start...].prefix { $0 == "`" }
+        var index = opening.endIndex
+        while let next = text[index...].firstIndex(of: "`") {
+            let run = text[next...].prefix { $0 == "`" }
+            if run.count == opening.count {
+                return run.endIndex
+            }
+            index = run.endIndex
+        }
+        return opening.endIndex
+    }
+
+    /// `[![alt](address)](link)`: a picture that is what a link shows.
+    private static func linkedImage(in text: String, at start: String.Index) -> (HAMarkdownImage, String.Index)? {
+        guard text[start...].hasPrefix("[!["),
+              let (image, afterImage) = image(in: text, at: text.index(after: start)),
+              text[afterImage...].hasPrefix("]("),
+              let (link, end) = destination(in: text, from: text.index(afterImage, offsetBy: 2)) else {
+            return nil
+        }
+        return (HAMarkdownImage(source: image.source, alt: image.alt, link: link), end)
+    }
+
+    /// `![alt](address)` or `![alt](address "title")`.
+    private static func image(in text: String, at start: String.Index) -> (HAMarkdownImage, String.Index)? {
+        guard text[start...].hasPrefix("![") else {
+            return nil
+        }
+        // The alternative text may hold brackets of its own, as long as they pair up.
+        let altStart = text.index(start, offsetBy: 2)
+        var depth = 0
+        var altEnd: String.Index?
+        for index in text[altStart...].indices {
+            if text[index] == "[" {
+                depth += 1
+            } else if text[index] == "]" {
+                if depth == 0 {
+                    altEnd = index
+                    break
+                }
+                depth -= 1
+            }
+        }
+        guard let altEnd, text[altEnd...].hasPrefix("]("),
+              let (source, end) = destination(in: text, from: text.index(altEnd, offsetBy: 2)) else {
+            return nil
+        }
+        return (HAMarkdownImage(source: source, alt: String(text[altStart ..< altEnd])), end)
+    }
+
+    /// What is between the parentheses of a link or a picture, from just after the opening one: the
+    /// address, bare or in angle brackets, and a title after it that is left out.
+    ///
+    /// - Returns: the address and where the closing parenthesis ends, `nil` when this is no destination.
+    private static func destination(in text: String, from start: String.Index) -> (String, String.Index)? {
+        var index = text[start...].firstIndex { $0 != " " } ?? text.endIndex
+        var address = ""
+        if text[index...].hasPrefix("<") {
+            guard let close = text[index...].firstIndex(of: ">") else {
+                return nil
+            }
+            address = String(text[text.index(after: index) ..< close])
+            index = text.index(after: close)
+        } else {
+            // Parentheses inside a bare address are part of it while they pair up.
+            var depth = 0
+            while index < text.endIndex, text[index] != " " {
+                if text[index] == "(" {
+                    depth += 1
+                } else if text[index] == ")" {
+                    if depth == 0 {
+                        break
+                    }
+                    depth -= 1
+                }
+                address.append(text[index])
+                index = text.index(after: index)
+            }
+        }
+        index = text[index...].firstIndex { $0 != " " } ?? text.endIndex
+        // A title, in either kind of quotes.
+        if index < text.endIndex, let quote = ["\"", "'"].first(where: { text[index...].hasPrefix($0) }) {
+            let titleStart = text.index(after: index)
+            guard let close = text[titleStart...].firstIndex(of: Character(quote)) else {
+                return nil
+            }
+            index = text[text.index(after: close)...].firstIndex { $0 != " " } ?? text.endIndex
+        }
+        guard !address.isEmpty, index < text.endIndex, text[index] == ")" else {
+            return nil
+        }
+        return (address, text.index(after: index))
     }
 
     /// Whether a line opens a block other than a paragraph.

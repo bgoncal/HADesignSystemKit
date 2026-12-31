@@ -281,6 +281,12 @@ through. `AttributedString(markdown:)` reads inline syntax well and block struct
 quotes, thematic breaks and tables — and hands each block's text back to Foundation for the inline
 pass. The parser is pure and tested apart from the drawing.
 
+A picture (`![alt](address)`) is the one inline thing the parser takes out: text cannot hold it, so
+the paragraph is cut there and the picture is a block. `HAMarkdownText` fetches nothing itself — an
+address may be a path on the server, which only the host can reach — and asks the environment's
+`haMarkdownImageLoader`; without one, or without a picture, it draws the alternative text. Pictures
+written as HTML (`<img>`) and pictures inside a list, a quote or a table are still their text.
+
 `ha-qr-code` as `HAQRCode`, through Core Image rather than a dependency. **The generator emits
 opaque black on opaque white, which a template image cannot use**: template rendering reads alpha
 alone, so the first recording was six solid squares. Inverting and then reading luminance as alpha

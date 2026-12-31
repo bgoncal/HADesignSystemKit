@@ -193,4 +193,77 @@ struct HAMarkdownParserTests {
         #expect(HAMarkdownParser.parse("").isEmpty)
         #expect(HAMarkdownParser.parse("\n\n  \n").isEmpty)
     }
+
+    // MARK: - Pictures
+
+    @Test func aPictureOnItsOwnLineIsABlockOfItsOwn() {
+        let markdown = "Scan the QR code or enter the following code:\n### 052-29-848\n![image](/api/homekit/pairingqr?a-b)"
+        #expect(HAMarkdownParser.parse(markdown) == [
+            .paragraph("Scan the QR code or enter the following code:"),
+            .heading(level: 3, text: "052-29-848"),
+            .image(HAMarkdownImage(source: "/api/homekit/pairingqr?a-b", alt: "image")),
+        ])
+    }
+
+    @Test func aParagraphIsCutWhereItHasAPicture() {
+        #expect(HAMarkdownParser.parse("Before ![a cat](https://example.com/cat.png) and after") == [
+            .paragraph("Before"),
+            .image(HAMarkdownImage(source: "https://example.com/cat.png", alt: "a cat")),
+            .paragraph("and after"),
+        ])
+    }
+
+    @Test(arguments: [
+        ("![](x.png)", HAMarkdownImage(source: "x.png")),
+        ("![alt](x.png \"A title\")", HAMarkdownImage(source: "x.png", alt: "alt")),
+        ("![alt](x.png 'A title')", HAMarkdownImage(source: "x.png", alt: "alt")),
+        ("![alt]( x.png )", HAMarkdownImage(source: "x.png", alt: "alt")),
+        ("![alt](<my picture.png>)", HAMarkdownImage(source: "my picture.png", alt: "alt")),
+        ("![alt](https://example.com/a_(b).png)", HAMarkdownImage(source: "https://example.com/a_(b).png", alt: "alt")),
+        ("![a [nested] text](x.png)", HAMarkdownImage(source: "x.png", alt: "a [nested] text")),
+        (
+            "[![build](https://example.com/badge.svg)](https://example.com/builds)",
+            HAMarkdownImage(source: "https://example.com/badge.svg", alt: "build", link: "https://example.com/builds")
+        ),
+    ])
+    func aPictureIsReadHoweverItIsWritten(markdown: String, expected: HAMarkdownImage) {
+        #expect(HAMarkdownParser.parse(markdown) == [.image(expected)])
+    }
+
+    /// What only looks like a picture stays the text it is.
+    @Test(arguments: [
+        "`![alt](x.png)`",
+        "``a ` ![alt](x.png)``",
+        "\\![alt](x.png)",
+        "![alt] (x.png)",
+        "![alt](x.png",
+        "![alt]()",
+        "![alt",
+        "![alt](x.png \"title)",
+        "Wait!",
+    ])
+    func whatIsNotAPictureStaysText(markdown: String) {
+        #expect(HAMarkdownParser.parse(markdown) == [.paragraph(markdown)])
+    }
+
+    @Test func aLinkWhoseTextOnlyStartsWithAPictureKeepsItsPicture() {
+        #expect(HAMarkdownParser.parse("[![a](x.png) more](link)") == [
+            .paragraph("["),
+            .image(HAMarkdownImage(source: "x.png", alt: "a")),
+            .paragraph("more](link)"),
+        ])
+    }
+
+    @Test func aCodeSpanNothingClosesDoesNotHideThePictureAfterIt() {
+        #expect(HAMarkdownParser.parse("a ` b ![alt](x.png)") == [
+            .paragraph("a ` b"),
+            .image(HAMarkdownImage(source: "x.png", alt: "alt")),
+        ])
+    }
+
+    @Test func picturesInOtherBlocksStayInTheirText() {
+        #expect(HAMarkdownParser.parse("- ![alt](x.png)") == [
+            .list(ordered: false, items: [.init(text: "![alt](x.png)")]),
+        ])
+    }
 }
