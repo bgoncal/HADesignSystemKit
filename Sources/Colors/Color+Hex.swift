@@ -1,6 +1,11 @@
 import Foundation
 import SwiftUI
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+import HAIconicKit
+#endif
 
 /// Builds a colour from the hex notation the palette is written in.
 ///
@@ -71,11 +76,13 @@ public extension UIColor {
     }
 
     convenience init(_ rgba: String, defaultColor: UIColor = .clear) {
-        if let color = UIColor(rgbaString: rgba) {
-            self.init(cgColor: color.cgColor)
-        } else {
-            self.init(cgColor: defaultColor.cgColor)
-        }
+        let color = UIColor(rgbaString: rgba) ?? defaultColor
+        #if canImport(UIKit)
+        self.init(cgColor: color.cgColor)
+        #else
+        // Only a pattern color has no `NSColor` for its `CGColor`.
+        self.init(cgColor: color.cgColor)!
+        #endif
     }
 
     func hexString(_ includeAlpha: Bool = true) -> String {

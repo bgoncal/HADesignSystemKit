@@ -1,4 +1,6 @@
 #if !os(watchOS)
+import HAIconicKit
+import SFSafeSymbols
 import SwiftUI
 
 /// A picture in Markdown: the frontend's `ha-markdown img`. It is as large as it is and no wider
@@ -74,7 +76,7 @@ struct HAMarkdownImageView: View {
     VStack(alignment: .leading) {
         HAMarkdownImageView(image: HAMarkdownImage(source: "/local/house.png", alt: "The house"))
             .environment(\.haMarkdownImageLoader, HAMarkdownImageLoader { _ in
-                UIImage(systemName: "house.fill")
+                UIImage(systemSymbol: .houseFill)
             })
         HAMarkdownImageView(image: HAMarkdownImage(source: "/local/house.png", alt: "No picture: its text"))
     }

@@ -190,8 +190,7 @@ public struct HAInput<Start: View, End: View>: View {
             }
         }
         .focused($isFocused)
-        .keyboardType(type.keyboardType)
-        .textContentType(type.textContentType)
+        .haInputType(type)
         .textInputAutocapitalization(keepsCase ? .never : .sentences)
         .autocorrectionDisabled(keepsCase)
     }

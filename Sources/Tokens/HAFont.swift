@@ -1,6 +1,9 @@
 import SwiftUI
 #if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+import HAIconicKit
 #endif
 
 /// A font of the design system: one of the system's text styles or a size of the frontend's, which
@@ -145,8 +148,13 @@ public struct HAFont: Equatable, Sendable {
         case let .fixed(size):
             return size
         case let .style(style):
+            #if canImport(UIKit)
             let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(dynamicTypeSize))
             return UIFont.preferredFont(forTextStyle: Self.uiStyle(of: style), compatibleWith: traits).pointSize
+            #else
+            // A Mac has one text size, whatever `dynamicTypeSize` says.
+            return NSFont.preferredFont(forTextStyle: Self.uiStyle(of: style)).pointSize
+            #endif
         }
     }
 

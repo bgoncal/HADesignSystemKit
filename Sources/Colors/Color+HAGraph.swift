@@ -1,3 +1,4 @@
+import HAIconicKit
 import SwiftUI
 
 public extension Color {

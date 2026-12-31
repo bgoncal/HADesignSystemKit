@@ -1,4 +1,5 @@
 #if !os(watchOS)
+import HAIconicKit
 import SwiftUI
 
 /// Rendered Markdown. The SwiftUI counterpart of the frontend's `ha-markdown` and the

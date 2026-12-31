@@ -1,4 +1,5 @@
 #if !os(watchOS)
+import HAIconicKit
 import SwiftUI
 
 /// A colour of a form, as red, green and blue: a swatch of it in the field's box, which opens the
@@ -34,7 +35,7 @@ public struct HAColorInput: View {
         var red: CGFloat = 0
         var green: CGFloat = 0
         var blue: CGFloat = 0
-        UIColor(color).getRed(&red, green: &green, blue: &blue, alpha: nil)
+        let _: Bool = UIColor(color).getRed(&red, green: &green, blue: &blue, alpha: nil)
         return [red, green, blue].map { Swift.min(Swift.max(Int(($0 * 255).rounded()), 0), 255) }
     }
 

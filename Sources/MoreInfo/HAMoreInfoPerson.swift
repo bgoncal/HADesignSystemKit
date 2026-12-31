@@ -1,4 +1,4 @@
-#if !os(watchOS)
+#if canImport(UIKit) && !os(watchOS)
 import SwiftUI
 
 /// A person's details below their history: where they are on a map, and what can be done about

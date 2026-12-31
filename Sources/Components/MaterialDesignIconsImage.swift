@@ -1,7 +1,11 @@
 #if !os(watchOS)
 import HAIconicKit
 import SwiftUI
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+#endif
 
 /// A Material Design icon as a template `Image`, so the caller tints it with `foregroundStyle`.
 ///
@@ -50,8 +54,7 @@ public struct MaterialDesignIconsImage: View {
             return cached
         }
         _ = fontRegistration
-        let image = icon.glyphImage(size: size, color: .label)
-            .withRenderingMode(.alwaysTemplate)
+        let image = icon.glyphImage(size: size, color: .label).haTemplate()
         renderedImageCache.setObject(image, forKey: cacheKey)
         return image
     }

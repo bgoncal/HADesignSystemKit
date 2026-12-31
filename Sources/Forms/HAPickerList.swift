@@ -14,6 +14,14 @@ public struct HAPickerList: View {
     private let allowsCustomValue: Bool
     private let onPick: (String) -> Void
 
+    private static var searchPlacement: SearchFieldPlacement {
+        #if os(macOS)
+        .automatic
+        #else
+        .navigationBarDrawer(displayMode: .always)
+        #endif
+    }
+
     /// - Parameters:
     ///   - selected: The ids of the items already picked, which are ticked.
     ///   - allowsCustomValue: Offers what was typed as a value of its own when no item is it.
@@ -57,7 +65,7 @@ public struct HAPickerList: View {
             }
         }
         .listStyle(.plain)
-        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: strings.search)
+        .searchable(text: $query, placement: Self.searchPlacement, prompt: strings.search)
         .autocorrectionDisabled()
         .textInputAutocapitalization(.never)
     }

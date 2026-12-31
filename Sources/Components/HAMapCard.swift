@@ -1,4 +1,4 @@
-#if !os(watchOS)
+#if canImport(UIKit) && !os(watchOS)
 import SwiftUI
 
 /// A map on a card, with its title over it: the SwiftUI counterpart of the frontend's

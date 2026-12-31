@@ -236,7 +236,7 @@ public struct HAEnergyDateSelection: View {
         case .card:
             HACard(raised: true, content: content)
         case .glass:
-            if #available(iOS 26.0, *) {
+            if #available(iOS 26.0, macOS 26.0, *) {
                 content()
                     .glassEffect(.regular, in: Capsule())
             } else {

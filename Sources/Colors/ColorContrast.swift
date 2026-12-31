@@ -1,6 +1,11 @@
 #if !os(watchOS)
 import SwiftUI
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+import HAIconicKit
+#endif
 
 /// The frontend's colour-contrast maths, from `common/color/rgb.ts`.
 ///

@@ -15,11 +15,16 @@ private struct HAThemedNavigationTitleModifier: ViewModifier {
     @Environment(\.colorScheme) private var colorScheme
 
     func body(content: Content) -> some View {
+        #if canImport(UIKit)
         let color = HATextRole.primary.color(
             in: palette ?? HAThemeStore.current,
             isDark: colorScheme == .dark
         )
         content.background(HAThemedNavigationTitle(color: color.map { UIColor($0) }))
+        #else
+        // A Mac's window draws its own title.
+        content
+        #endif
     }
 }
 #endif

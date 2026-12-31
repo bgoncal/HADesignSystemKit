@@ -1,7 +1,12 @@
 #if !os(watchOS)
 import CoreImage.CIFilterBuiltins
 import SwiftUI
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+import HAIconicKit
+#endif
 
 /// A QR code drawn from a string. The SwiftUI counterpart of the frontend's `ha-qr-code`.
 ///
@@ -134,7 +139,7 @@ public struct HAQRCode: View {
               let cgImage = CIContext().createCGImage(output, from: output.extent) else {
             return nil
         }
-        let image = UIImage(cgImage: cgImage).withRenderingMode(.alwaysTemplate)
+        let image = UIImage.haPixels(cgImage).haTemplate()
         symbolCache.setObject(image, forKey: cacheKey)
         return image
     }

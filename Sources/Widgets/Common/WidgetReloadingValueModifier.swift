@@ -24,7 +24,7 @@ struct WidgetReloadingValueModifier: ViewModifier {
                     .opacity(isReloading ? 1 : 0)
                     .accessibilityHidden(true)
             }
-        if #available(iOS 17, tvOS 17, visionOS 1, *) {
+        if #available(iOS 17, macOS 14, tvOS 17, visionOS 1, *) {
             value.invalidatableContent()
         } else {
             value

@@ -139,14 +139,14 @@ public struct HAMapOverview: View {
         // Edge to edge, under a bar at the side of the screen too, with the same margin each side.
         .ignoresSafeArea(.container, edges: .horizontal)
         .modify { view in
-            if #available(iOS 17.0, *) {
+            if #available(iOS 17.0, macOS 14.0, *) {
                 view.contentMargins(.horizontal, Self.horizontalMargin, for: .scrollContent)
             } else {
                 view
             }
         }
         .modify { view in
-            if #available(iOS 26.0, *) {
+            if #available(iOS 26.0, macOS 26.0, *) {
                 view.safeAreaBar(edge: .top, spacing: .zero) { tabBar }
             } else {
                 view.safeAreaInset(edge: .top, spacing: .zero) { tabBar }
@@ -239,11 +239,11 @@ public struct HAMapOverview: View {
                 Text(labels.activity)
             }
         }
-        .listStyle(.insetGrouped)
+        .haInsetGroupedListStyle()
         .scrollContentBackground(.hidden)
         .ignoresSafeArea(.container, edges: .horizontal)
         .modify { view in
-            if #available(iOS 17.0, *) {
+            if #available(iOS 17.0, macOS 14.0, *) {
                 view
                     .contentMargins(.top, .zero, for: .scrollContent)
                     .contentMargins(.horizontal, Self.horizontalMargin, for: .scrollContent)
@@ -286,7 +286,7 @@ public struct HAMapOverview: View {
                 .frame(width: 32, height: 32)
         }
         .accessibilityLabel(Text(labels.back))
-        if #available(iOS 26.0, *) {
+        if #available(iOS 26.0, macOS 26.0, *) {
             button
                 .buttonStyle(.glass)
                 .buttonBorderShape(.circle)
@@ -319,13 +319,15 @@ public struct HAMapOverview: View {
         .lineLimit(1)
         .minimumScaleFactor(0.8)
         .controlSize(.large)
-        .buttonBorderShape(.roundedRectangle(radius: 14))
-        .listRowInsets(EdgeInsets(
-            top: DesignSystem.Spaces.half,
-            leading: .zero,
-            bottom: DesignSystem.Spaces.one,
-            trailing: .zero
-        ))
+        #if !os(macOS)
+            .buttonBorderShape(.roundedRectangle(radius: 14))
+        #endif
+            .listRowInsets(EdgeInsets(
+                top: DesignSystem.Spaces.half,
+                leading: .zero,
+                bottom: DesignSystem.Spaces.one,
+                trailing: .zero
+            ))
     }
 
     @ViewBuilder

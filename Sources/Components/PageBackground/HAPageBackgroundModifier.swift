@@ -1,4 +1,5 @@
 #if !os(watchOS)
+import HAIconicKit
 import SwiftUI
 
 /// See ``SwiftUICore/View/haPageBackground(_:)``.
@@ -59,7 +60,7 @@ struct HAPageBackgroundModifier: ViewModifier {
             .coordinateSpace(name: HAPageBackdrop.space)
             // The bar's title and buttons only: the system picks the colour of the phone's clock and
             // battery itself, white over a black page but black over a dark picture.
-            .toolbarColorScheme(barColorScheme, for: .navigationBar)
+            .haBarColorScheme(barColorScheme)
             .onAppear { update(source) }
             .onChange(of: source) { update($0) }
             .onChange(of: frame) { frame in
@@ -169,7 +170,7 @@ struct HAPageBackgroundModifier: ViewModifier {
         guard let page = renderer.cgImage, let filtered = filter.apply(to: page, scale: renderer.scale) else {
             return nil
         }
-        return UIImage(cgImage: filtered, scale: renderer.scale, orientation: .up)
+        return UIImage.haPixels(filtered, scale: renderer.scale)
     }
 }
 

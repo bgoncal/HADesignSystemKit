@@ -64,23 +64,25 @@ public struct LabsLabel: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .navigationTitle("Labs")
             .navigationBarTitleDisplayMode(.inline)
-            .navigationViewStyle(.stack)
-            .safeAreaInset(edge: .bottom) {
-                Button(action: {
-                    openURL(HADesignSystemEnvironment.current.reportIssueURL)
-                }, label: {
-                    Text(HADesignSystemEnvironment.current.strings.reportIssueButtonTitle)
-                })
-                .buttonStyle(.primaryButton)
-                .padding(.horizontal)
-            }
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    CloseButton {
-                        showInfo = false
+            #if !os(macOS)
+                .navigationViewStyle(.stack)
+            #endif
+                .safeAreaInset(edge: .bottom) {
+                    Button(action: {
+                        openURL(HADesignSystemEnvironment.current.reportIssueURL)
+                    }, label: {
+                        Text(HADesignSystemEnvironment.current.strings.reportIssueButtonTitle)
+                    })
+                    .buttonStyle(.primaryButton)
+                    .padding(.horizontal)
+                }
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        CloseButton {
+                            showInfo = false
+                        }
                     }
                 }
-            }
         }
     }
 }

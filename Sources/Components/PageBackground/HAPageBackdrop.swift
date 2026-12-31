@@ -1,4 +1,5 @@
 #if !os(watchOS)
+import HAIconicKit
 import SwiftUI
 
 /// What is behind a page with the theme's card filter over it: what shows through a see-through

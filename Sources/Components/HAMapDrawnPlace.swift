@@ -1,4 +1,4 @@
-#if !os(watchOS)
+#if canImport(UIKit) && !os(watchOS)
 import UIKit
 
 /// A place as ``HAMap`` draws it: the place, with its colour as it is on this map. Two are equal

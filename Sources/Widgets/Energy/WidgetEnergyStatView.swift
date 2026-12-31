@@ -79,7 +79,7 @@ public struct WidgetEnergyStatView: View {
                 Image(
                     uiImage: icon
                         .image(ofSize: .init(width: density.iconSize, height: density.iconSize), color: .white)
-                        .withRenderingMode(.alwaysTemplate)
+                        .haTemplate()
                 )
                 .foregroundStyle(WidgetEnergyPalette.secondaryText)
                 Text(verbatim: label)
@@ -92,7 +92,7 @@ public struct WidgetEnergyStatView: View {
     }
 }
 
-@available(iOS 17, *)
+@available(iOS 17, macOS 14, *)
 #Preview {
     VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
         HStack {

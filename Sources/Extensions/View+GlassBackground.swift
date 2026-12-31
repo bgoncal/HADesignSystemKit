@@ -18,7 +18,7 @@ public extension View {
         isInteractive: Bool = true
     ) -> some View {
         modify { view in
-            if #available(iOS 26.0, *) {
+            if #available(iOS 26.0, macOS 26.0, *) {
                 view.glassEffect(.regular.tint(tint).interactive(isInteractive), in: shape)
             } else if let tint {
                 view.background(tint, in: shape)

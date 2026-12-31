@@ -78,9 +78,11 @@ public struct HALocationInput: View {
                     .haFont(.body)
                     .haTextStyle(.primary)
             }
+            #if canImport(UIKit)
             if #available(iOS 17.0, *), showsMap {
                 map
             }
+            #endif
             if let helper {
                 HAInputHelperText(helper)
             }
@@ -109,6 +111,7 @@ public struct HALocationInput: View {
         }
     }
 
+    #if canImport(UIKit)
     @available(iOS 17.0, *)
     private var map: some View {
         HAMap(
@@ -134,6 +137,7 @@ public struct HALocationInput: View {
         // The numbers under it say the same, and can be changed without seeing the map.
         .accessibilityHidden(true)
     }
+    #endif
 
     private var latitude: some View {
         degrees(labels.latitude, $value.latitude)

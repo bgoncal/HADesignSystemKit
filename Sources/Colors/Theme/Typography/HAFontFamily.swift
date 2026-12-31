@@ -1,6 +1,9 @@
 import SwiftUI
 #if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+import HAIconicKit
 #endif
 
 /// The font a theme's `font-family` list comes to on this device.
@@ -28,10 +31,13 @@ public enum HAFontFamily: Equatable, Hashable, Sendable {
 
     /// The name iOS lists the family under: CSS compares family names without regard to case.
     private static func installedName(_ name: String) -> String? {
-        #if os(watchOS) || !canImport(UIKit)
+        #if os(watchOS)
         return nil
-        #else
+        #elseif canImport(UIKit)
         return UIFont.familyNames.first { $0.caseInsensitiveCompare(name) == .orderedSame }
+        #else
+        return NSFontManager.shared.availableFontFamilies
+            .first { $0.caseInsensitiveCompare(name) == .orderedSame }
         #endif
     }
 }

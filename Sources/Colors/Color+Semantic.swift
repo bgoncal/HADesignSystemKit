@@ -1,6 +1,9 @@
 import SwiftUI
 #if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+import HAIconicKit
 #endif
 
 public extension ShapeStyle where Self == Color {
@@ -270,29 +273,19 @@ private func displayP3(_ red: Double, _ green: Double, _ blue: Double, opacity: 
 private func themed(_ variable: String, light: Color, dark: Color) -> Color {
     #if os(watchOS)
     return dark
-    #elseif canImport(UIKit)
-    return Color(UIColor.haThemed(variable, fallback: UIColor { traits in
-        traits.userInterfaceStyle == .dark ? UIColor(dark) : UIColor(light)
-    }))
     #else
-    return light
+    return Color(UIColor.haThemed(variable, fallback: .haAdaptive(light: UIColor(light), dark: UIColor(dark))))
     #endif
 }
 
 private func adaptive(light: Color, dark: Color) -> Color {
     #if os(watchOS)
     return dark
-    #elseif canImport(UIKit)
-    return Color(UIColor { traits in
-        traits.userInterfaceStyle == .dark ? UIColor(dark) : UIColor(light)
-    })
     #else
-    return light
+    return Color(UIColor.haAdaptive(light: UIColor(light), dark: UIColor(dark)))
     #endif
 }
 
-#if canImport(UIKit)
 public extension UIColor {
     static let haPrimary = UIColor(red: 0x00 / 255.0, green: 0x9A / 255.0, blue: 0xC7 / 255.0, alpha: 1)
 }
-#endif

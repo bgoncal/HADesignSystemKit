@@ -1,6 +1,10 @@
 #if !os(watchOS)
 import HAIconicKit
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+#endif
 
 extension MaterialDesignIcons {
     /// The glyph's bitmap in a square of `size` points, empty when there is no square to draw it in.

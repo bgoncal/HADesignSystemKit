@@ -1,4 +1,5 @@
 #if !os(watchOS)
+import HAIconicKit
 import SwiftUI
 
 /// A row per entity showing which state it held when, as coloured bands along a shared time axis.
@@ -156,47 +157,47 @@ public struct HAHistoryTimeline: View {
                             .haSecondaryText()
                     }
                     HStack(spacing: Self.sideNameMargin) {
-                    if let sideNameWidth {
-                        Text(row.name)
-                            .haFont(.system(size: 12))
-                            .haTextStyle(.primary)
-                            .lineLimit(1)
-                            .truncationMode(.tail)
-                            .frame(width: sideNameWidth, alignment: .trailing)
-                    }
-                    GeometryReader { proxy in
-                        ZStack(alignment: .leading) {
-                            ForEach(row.segments) { segment in
-                                Rectangle()
-                                    .fill(segment.color)
-                                    .overlay(alignment: .leading) {
-                                        if showsSegmentLabels {
-                                            // Cut by the band's own edge: a state too short to
-                                            // name is a stripe of its colour.
-                                            Text(segment.label)
-                                                .haFont(.system(size: 12))
-                                                .foregroundStyle(
-                                                    ColorContrast.contrastingForeground(on: segment.color)
-                                                )
-                                                .lineLimit(1)
-                                                .fixedSize()
-                                                .padding(.horizontal, DesignSystem.Spaces.half)
-                                        }
-                                    }
-                                    .frame(
-                                        width: proxy.size.width * fractionalWidth(of: segment),
-                                        alignment: .leading
-                                    )
-                                    .clipped()
-                                    .offset(x: proxy.size.width * fractionalOffset(of: segment))
-                                    .accessibilityLabel(Text(segment.label))
-                            }
+                        if let sideNameWidth {
+                            Text(row.name)
+                                .haFont(.system(size: 12))
+                                .haTextStyle(.primary)
+                                .lineLimit(1)
+                                .truncationMode(.tail)
+                                .frame(width: sideNameWidth, alignment: .trailing)
                         }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    .frame(height: rowHeight)
-                    .background(showsTrack ? Color.haDisabled.opacity(0.2) : Color.clear)
-                    .clipShape(RoundedRectangle(cornerRadius: radii(cornerRadius)))
+                        GeometryReader { proxy in
+                            ZStack(alignment: .leading) {
+                                ForEach(row.segments) { segment in
+                                    Rectangle()
+                                        .fill(segment.color)
+                                        .overlay(alignment: .leading) {
+                                            if showsSegmentLabels {
+                                                // Cut by the band's own edge: a state too short to
+                                                // name is a stripe of its colour.
+                                                Text(segment.label)
+                                                    .haFont(.system(size: 12))
+                                                    .foregroundStyle(
+                                                        ColorContrast.contrastingForeground(on: segment.color)
+                                                    )
+                                                    .lineLimit(1)
+                                                    .fixedSize()
+                                                    .padding(.horizontal, DesignSystem.Spaces.half)
+                                            }
+                                        }
+                                        .frame(
+                                            width: proxy.size.width * fractionalWidth(of: segment),
+                                            alignment: .leading
+                                        )
+                                        .clipped()
+                                        .offset(x: proxy.size.width * fractionalOffset(of: segment))
+                                        .accessibilityLabel(Text(segment.label))
+                                }
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .frame(height: rowHeight)
+                        .background(showsTrack ? Color.haDisabled.opacity(0.2) : Color.clear)
+                        .clipShape(RoundedRectangle(cornerRadius: radii(cornerRadius)))
                     }
                     if showsNames, namesBelowBars {
                         Text(row.name)

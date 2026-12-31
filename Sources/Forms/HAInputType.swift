@@ -1,5 +1,7 @@
 #if !os(watchOS)
+#if canImport(UIKit)
 import UIKit
+#endif
 
 /// What kind of text an ``HAInput`` takes: the `type` of the frontend's `ha-input`, which decides
 /// the keyboard it opens, what the system may fill in for it, and whether what is typed is hidden.
@@ -17,6 +19,7 @@ public enum HAInputType: String, CaseIterable, Sendable {
     /// A code of digits alone: the frontend's `password` with `inputmode="numeric"`.
     case numericPassword = "numeric-password"
 
+    #if canImport(UIKit)
     /// The keyboard the field opens.
     public var keyboardType: UIKeyboardType {
         switch self {
@@ -41,6 +44,7 @@ public enum HAInputType: String, CaseIterable, Sendable {
         case .password: .password
         }
     }
+    #endif
 
     /// Whether what is typed is hidden until asked to show it.
     public var isSecure: Bool {

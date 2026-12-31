@@ -1,4 +1,5 @@
 #if !os(watchOS)
+import HAIconicKit
 import SwiftUI
 
 /// The parts of a switch that a theme can colour, each with a colour for on and one for off.

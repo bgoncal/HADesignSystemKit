@@ -274,7 +274,7 @@ public struct HACalendarMonthGrid: View {
                     Text(name).tag(index + 1)
                 }
             }
-            .pickerStyle(.wheel)
+            .haWheelPickerStyle()
             .frame(maxWidth: .infinity)
             .clipped()
             Picker(
@@ -285,7 +285,7 @@ public struct HACalendarMonthGrid: View {
                     Text(verbatim: String(year)).tag(year)
                 }
             }
-            .pickerStyle(.wheel)
+            .haWheelPickerStyle()
             .frame(maxWidth: .infinity)
             .clipped()
         }

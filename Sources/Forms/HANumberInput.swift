@@ -116,7 +116,7 @@ public struct HANumberInput: View {
                             Text(isRequired ? "\(label)*" : label)
                             Spacer(minLength: DesignSystem.Spaces.one)
                             TextField(placeholder.map(Self.text(of:)) ?? "", text: textBinding)
-                                .keyboardType(HAInputType.number.keyboardType)
+                                .haInputType(.number)
                                 .multilineTextAlignment(.trailing)
                                 .frame(width: typedWidth)
                                 .disabled(isDisabled)

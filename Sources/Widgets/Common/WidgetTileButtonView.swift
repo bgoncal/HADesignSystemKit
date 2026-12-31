@@ -222,7 +222,7 @@ public struct WidgetTileButtonView: View {
                 }
             }
             .modify { view in
-                if #available(iOS 18, *) {
+                if #available(iOS 18, macOS 15, *) {
                     view.widgetAccentable()
                 } else {
                     view

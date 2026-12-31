@@ -1,6 +1,11 @@
 #if !os(watchOS)
 import CoreImage
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+import HAIconicKit
+#endif
 
 extension HABackdropFilter {
     /// The colours are worked on as they are stored, which is how the browser does it.

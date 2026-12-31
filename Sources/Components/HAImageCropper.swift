@@ -1,4 +1,5 @@
 #if !os(watchOS)
+import HAIconicKit
 import SFSafeSymbols
 import SwiftUI
 

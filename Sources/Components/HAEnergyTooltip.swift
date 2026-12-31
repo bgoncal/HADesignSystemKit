@@ -30,7 +30,7 @@ public struct HAEnergyTooltip: ViewModifier {
                         .frame(maxWidth: 280, alignment: .leading)
                         .padding(DesignSystem.Spaces.oneAndHalf)
                         .modify { view in
-                            if #available(iOS 16.4, *) {
+                            if #available(iOS 16.4, macOS 13.3, *) {
                                 // A bubble beside the figure, as on the web, rather than a sheet.
                                 view.presentationCompactAdaptation(.popover)
                             } else {

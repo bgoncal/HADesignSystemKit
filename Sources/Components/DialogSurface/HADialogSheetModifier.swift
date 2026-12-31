@@ -8,7 +8,7 @@ struct HADialogSheetModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         let surface = HADialogSurface(palette: palette ?? HAThemeStore.current, isDark: colorScheme == .dark)
-        if #available(iOS 16.4, macCatalyst 16.4, *) {
+        if #available(iOS 16.4, macOS 13.3, macCatalyst 16.4, *) {
             if surface.isSeeThrough {
                 content
                     .presentationBackground {

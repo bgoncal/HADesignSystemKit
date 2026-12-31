@@ -1,4 +1,5 @@
 #if !os(watchOS)
+import HAIconicKit
 import SwiftUI
 
 /// Fetches the pictures Markdown shows. ``HAMarkdownText`` has none of its own: where an address

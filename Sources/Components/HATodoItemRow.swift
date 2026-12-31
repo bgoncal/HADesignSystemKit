@@ -129,7 +129,7 @@ public struct HATodoItemRow: View {
         HATodoItemRow(summary: "Water the monstera", due: "Dec 20, 2026, 6:00 PM", isOverdue: true, onToggle: {})
         HATodoItemRow(summary: "Vacuum the stairs", isCompleted: true, onToggle: {})
     }
-    .listStyle(.insetGrouped)
+    .haInsetGroupedListStyle()
 }
 
 extension HATodoItemRow: FrontendComponent {

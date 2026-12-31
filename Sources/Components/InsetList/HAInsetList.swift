@@ -30,7 +30,7 @@ public struct HAInsetList<SelectionValue: Hashable, Content: View>: View {
             .listRowBackground(colors.map { Color($0.card) })
             .listRowSeparatorTint(colors?.separator.map(Color.init))
         }
-        .listStyle(.insetGrouped)
+        .haInsetGroupedListStyle()
         .modifier(HAInsetListSurface(colors: colors))
     }
 }

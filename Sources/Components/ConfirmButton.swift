@@ -18,7 +18,7 @@ public struct ConfirmButton: View {
     }
 
     public var body: some View {
-        if #available(iOS 26.0, *) {
+        if #available(iOS 26.0, macOS 26.0, *) {
             Button(role: .confirm, action: action) {
                 label
             }
@@ -27,7 +27,9 @@ public struct ConfirmButton: View {
                 label
             }
             .buttonStyle(.borderedProminent)
-            .buttonBorderShape(.capsule)
+            #if !os(macOS)
+                .buttonBorderShape(.capsule)
+            #endif
         }
     }
 

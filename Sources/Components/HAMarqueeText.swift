@@ -1,4 +1,5 @@
 #if !os(watchOS)
+import HAIconicKit
 import SwiftUI
 
 /// Text that scrolls itself into view when it is wider than the space it has, then scrolls back. The
