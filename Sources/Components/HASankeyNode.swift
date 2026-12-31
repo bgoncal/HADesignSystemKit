@@ -11,13 +11,27 @@ public struct HASankeyNode: Identifiable, Equatable {
     public let column: Int
     public let label: String?
     public let color: Color
+    /// What passes through it as the legend writes it, after its name.
+    public let valueText: String?
+    /// Whether a tap on it, or on its name, is for something.
+    public let isTappable: Bool
 
-    public init(id: String, value: Double, column: Int, label: String? = nil, color: Color = .haPrimary) {
+    public init(
+        id: String,
+        value: Double,
+        column: Int,
+        label: String? = nil,
+        color: Color = .haPrimary,
+        valueText: String? = nil,
+        isTappable: Bool = false
+    ) {
         self.id = id
         self.value = value
         self.column = column
         self.label = label
         self.color = color
+        self.valueText = valueText
+        self.isTappable = isTappable
     }
 }
 

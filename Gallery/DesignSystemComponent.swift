@@ -105,6 +105,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
     case dialogHeader
     case relativeTime
     case sankeyChart
+    case stackedAreaChart
     case sunburstChart
     case energySourcesTable
     case energyPeriodSelector
@@ -356,6 +357,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .dialogHeader: HADialogHeader<AnyView>.frontendComponentName
         case .relativeTime: HARelativeTime.frontendComponentName
         case .sankeyChart: HASankeyChart.frontendComponentName
+        case .stackedAreaChart: HAStackedAreaChart.frontendComponentName
         case .sunburstChart: HASunburstChart.frontendComponentName
         case .energySourcesTable: HAEnergySourcesTable.frontendComponentName
         case .energyPeriodSelector: HAEnergyPeriodSelector.frontendComponentName
@@ -602,6 +604,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .dialogHeader: HADialogHeader<AnyView>.frontendComponentVersion
         case .relativeTime: HARelativeTime.frontendComponentVersion
         case .sankeyChart: HASankeyChart.frontendComponentVersion
+        case .stackedAreaChart: HAStackedAreaChart.frontendComponentVersion
         case .sunburstChart: HASunburstChart.frontendComponentVersion
         case .energySourcesTable: HAEnergySourcesTable.frontendComponentVersion
         case .energyPeriodSelector: HAEnergyPeriodSelector.frontendComponentVersion
@@ -849,6 +852,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .dialogHeader: "Dialog Header"
         case .relativeTime: "Relative Time"
         case .sankeyChart: "Sankey Chart"
+        case .stackedAreaChart: "Stacked Area Chart"
         case .sunburstChart: "Sunburst Chart"
         case .energySourcesTable: "Energy Sources Table"
         case .energyPeriodSelector: "Energy Period Selector"
@@ -1063,7 +1067,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
             .buttons
         case .metric, .label, .bigNumber, .treeIndicator, .badge, .segmentedBar, .marqueeText,
              .tileIcon, .tileBadge, .tileInfo, .historyChart, .historyTimeline, .statisticsChart,
-             .labelBadge, .headingBadge, .relativeTime, .sankeyChart, .sunburstChart, .absoluteTime,
+             .labelBadge, .headingBadge, .relativeTime, .sankeyChart, .stackedAreaChart, .sunburstChart, .absoluteTime,
              .markdownText, .qrCode, .sparkline, .forecastGraph, .analogClock, .logbookCauseBadge, .codeText:
             .dataDisplay
         }
@@ -2612,8 +2616,35 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
                     )
                 },
             ]
+        case .stackedAreaChart:
+            [
+                .init("Over and under nothing, with a line") {
+                    HAStackedAreaChart(
+                        series: DesignSystemComponent.sampleStackedAreas,
+                        line: DesignSystemComponent.sampleStackedArea("Used", .primary) { 0.6 + abs($0 - 13) * 0.05 },
+                        timeZone: TimeZone(identifier: "UTC") ?? .gmt,
+                        valueUnit: "kW"
+                    )
+                },
+            ]
         case .sankeyChart:
             [
+                .init("With what passes through") {
+                    HASankeyChart(
+                        nodes: DesignSystemComponent.sampleSankeyNodes.map { node in
+                            HASankeyNode(
+                                id: node.id,
+                                value: node.value,
+                                column: node.column,
+                                label: node.label,
+                                color: node.color,
+                                valueText: "\(node.value) kWh",
+                                isTappable: true
+                            )
+                        },
+                        links: DesignSystemComponent.sampleSankeyLinks
+                    )
+                },
                 .init("Two sources into one") {
                     HASankeyChart(
                         nodes: DesignSystemComponent.sampleSankeyNodes,
@@ -4617,6 +4648,24 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
     ]
 
     /// Shared by the sankey chart's variants.
+    /// 2026-08-29 00:00 UTC, so that the areas are in the same places every time.
+    private static func sampleStackedArea(
+        _ id: String,
+        _ color: Color,
+        _ value: (Double) -> Double
+    ) -> HAStackedAreaSeries {
+        let start = Date(timeIntervalSince1970: 1_787_961_600)
+        return HAStackedAreaSeries(id: id, name: id, color: color, points: (0 ... 24).map { hour in
+            .init(date: start.addingTimeInterval(Double(hour) * 3600), value: value(Double(hour)))
+        })
+    }
+
+    private static let sampleStackedAreas = [
+        sampleStackedArea("Solar", .haWarningColor) { max(0, 3 - abs($0 - 13) * 0.5) },
+        sampleStackedArea("Grid", .haPrimary) { abs($0 - 13) * 0.15 },
+        sampleStackedArea("Returned", .purple) { min(0, abs($0 - 13) * 0.4 - 1.6) },
+    ]
+
     private static let sampleSankeyNodes = [
         HASankeyNode(id: "solar", value: 12.4, column: 0, label: "Solar", color: .haWarningColor),
         HASankeyNode(id: "grid", value: 6.1, column: 0, label: "Grid", color: .haPrimary),

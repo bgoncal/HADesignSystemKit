@@ -10,17 +10,24 @@ public struct HASankeyChart: View {
     private let links: [HASankeyLink]
     private let height: CGFloat
     private let showsLabels: Bool
+    private let onSelect: (HASankeyNode) -> Void
 
+    /// How far beside a box a tap still means it: a box is thinner than a finger.
+    private static var tapReach: CGFloat { 16 }
+
+    /// - Parameter onSelect: a tap on a node that can be tapped, or on its name.
     public init(
         nodes: [HASankeyNode],
         links: [HASankeyLink],
         height: CGFloat = 220,
-        showsLabels: Bool = true
+        showsLabels: Bool = true,
+        onSelect: @escaping (HASankeyNode) -> Void = { _ in }
     ) {
         self.nodes = nodes
         self.links = links
         self.height = height
         self.showsLabels = showsLabels
+        self.onSelect = onSelect
     }
 
     private var colorsByID: [String: Color] {
@@ -60,24 +67,65 @@ public struct HASankeyChart: View {
                         )
                     }
                 }
+                .contentShape(Rectangle())
+                .gesture(SpatialTapGesture().onEnded { tap in
+                    if let node = node(at: tap.location, in: layout) {
+                        onSelect(node)
+                    }
+                })
+                // The names under it say the same, and can be tapped too.
+                .accessibilityHidden(showsLabels)
             }
             .frame(height: height)
 
             if showsLabels {
                 FlowLayout(spacing: DesignSystem.Spaces.oneAndHalf) {
                     ForEach(nodes.filter { $0.label != nil }) { node in
-                        HStack(spacing: DesignSystem.Spaces.half) {
-                            Circle()
-                                .fill(node.color)
-                                .frame(width: 8, height: 8)
-                            Text(node.label ?? "")
-                                .haFont(.system(size: 12))
-                                .haSecondaryText()
+                        if node.isTappable {
+                            Button {
+                                onSelect(node)
+                            } label: {
+                                name(of: node)
+                            }
+                            .buttonStyle(.plain)
+                        } else {
+                            name(of: node)
                         }
                     }
                 }
             }
         }
+    }
+
+    private func name(of node: HASankeyNode) -> some View {
+        HStack(spacing: DesignSystem.Spaces.half) {
+            Circle()
+                .fill(node.color)
+                .frame(width: 8, height: 8)
+            Text(node.label ?? "")
+                .haFont(.system(size: 12))
+                .haSecondaryText()
+            if let valueText = node.valueText {
+                Text(valueText)
+                    .haFont(.system(size: 12))
+                    .haTextStyle(.primary)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// The node a tap is on, or beside: the nearest of those that can be tapped.
+    func node(at point: CGPoint, in layout: HASankeyLayout) -> HASankeyNode? {
+        let tappable = Dictionary(uniqueKeysWithValues: nodes.filter(\.isTappable).map { ($0.id, $0) })
+        func distance(_ rect: CGRect) -> CGFloat {
+            let horizontal = max(rect.minX - point.x, 0, point.x - rect.maxX)
+            let vertical = max(rect.minY - point.y, 0, point.y - rect.maxY)
+            return max(horizontal, vertical)
+        }
+        return layout.boxes
+            .filter { tappable[$0.id] != nil && distance($0.rect) <= Self.tapReach }
+            .min { distance($0.rect) < distance($1.rect) }
+            .flatMap { tappable[$0.id] }
     }
 }
 
