@@ -1,6 +1,13 @@
-#if canImport(UIKit) && !os(watchOS)
+#if !os(watchOS) && !os(tvOS)
+import HAIconicKit
 import MapKit
 import SwiftUI
+
+#if os(macOS)
+typealias HAMapGestureRecognizerDelegate = NSGestureRecognizerDelegate
+#else
+typealias HAMapGestureRecognizerDelegate = UIGestureRecognizerDelegate
+#endif
 
 /// What ``HAMap`` does with MapKit: keeps its annotations and circles in step with the places, and
 /// moves the camera as the frontend's map card does.
@@ -20,7 +27,7 @@ import SwiftUI
 /// closer than street level, one point centred) until the user moves the map, and again on
 /// Reset focus or when the selection is cleared.
 @MainActor
-final class HAMapCoordinator: NSObject, MKMapViewDelegate, UIGestureRecognizerDelegate {
+final class HAMapCoordinator: NSObject, MKMapViewDelegate, HAMapGestureRecognizerDelegate {
     private enum Constants {
         static let reuseIdentifier = "place"
         /// From a pin's foot up to its point, the centre of its dot.
@@ -53,7 +60,11 @@ final class HAMapCoordinator: NSObject, MKMapViewDelegate, UIGestureRecognizerDe
     func attach(to mapView: MKMapView) {
         self.mapView = mapView
         mapView.delegate = self
+        #if os(macOS)
+        let tap = NSClickGestureRecognizer(target: self, action: #selector(didTapMap(_:)))
+        #else
         let tap = UITapGestureRecognizer(target: self, action: #selector(didTapMap(_:)))
+        #endif
         tap.delegate = self
         mapView.addGestureRecognizer(tap)
     }
@@ -100,7 +111,7 @@ final class HAMapCoordinator: NSObject, MKMapViewDelegate, UIGestureRecognizerDe
                 isFitPaused = false
                 fit(animated: true)
             }
-        } else if insets != previous.insets {
+        } else if !Self.areSame(insets, previous.insets) {
             if let selectedID {
                 focus(on: selectedID)
             } else if !isFitPaused {
@@ -124,11 +135,20 @@ final class HAMapCoordinator: NSObject, MKMapViewDelegate, UIGestureRecognizerDe
     /// The places with their colours as they are on this map: in the scheme it is shown in, which
     /// UIKit may not have heard of yet, and the map's theme.
     private func drawnPlaces(_ places: [HAMapPlace], colorScheme: ColorScheme) -> [HAMapDrawnPlace] {
+        #if os(macOS)
+        let traits = NSAppearance(named: colorScheme == .dark ? .darkAqua : .aqua) ?? .currentDrawing()
+        #else
         let traits = UITraitCollection(traitsFrom: [
             mapView?.traitCollection ?? .current,
             UITraitCollection(userInterfaceStyle: colorScheme == .dark ? .dark : .light),
         ])
+        #endif
         return places.map { HAMapDrawnPlace($0, in: traits) }
+    }
+
+    private static func areSame(_ insets: UIEdgeInsets, _ other: UIEdgeInsets) -> Bool {
+        insets.top == other.top && insets.left == other.left && insets.bottom == other.bottom
+            && insets.right == other.right
     }
 
     private func refocus(animated: Bool = true) {
@@ -224,23 +244,43 @@ final class HAMapCoordinator: NSObject, MKMapViewDelegate, UIGestureRecognizerDe
             let point = image.size.height - HAMapMarkerImageCache.shadowMargin - Constants.pinPointAboveFoot
             view.centerOffset = CGPoint(x: 0, y: image.size.height / 2 - point)
         }
+        #if os(macOS)
+        view.setAccessibilityElement(true)
+        view.setAccessibilityLabel(place.name)
+        view.setAccessibilityRole(.button)
+        #else
         view.isAccessibilityElement = true
         view.accessibilityLabel = place.name
         view.accessibilityTraits = .button
+        #endif
     }
 
     /// The scale of the map's screen.
     private var displayScale: CGFloat {
+        #if os(macOS)
+        let scale = mapView?.window?.backingScaleFactor ?? 0
+        #else
         let scale = mapView?.traitCollection.displayScale ?? 0
+        #endif
         return scale > 0 ? scale : Constants.defaultScale
     }
 
+    #if os(macOS)
+    func mapView(_ mapView: MKMapView, didSelect view: MKAnnotationView) {
+        guard let annotation = view.annotation as? HAMapPlaceAnnotation else {
+            return
+        }
+        mapView.deselectAnnotation(annotation, animated: false)
+        onSelect(annotation.place)
+    }
+    #else
     func mapView(_ mapView: MKMapView, didSelect annotation: MKAnnotation) {
         mapView.deselectAnnotation(annotation, animated: false)
         if let annotation = annotation as? HAMapPlaceAnnotation {
             onSelect(annotation.place)
         }
     }
+    #endif
 
     // MARK: - Circles
 
@@ -282,7 +322,7 @@ final class HAMapCoordinator: NSObject, MKMapViewDelegate, UIGestureRecognizerDe
         }
     }
 
-    func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
+    func mapView(_: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
         guard let overlay = overlay as? HAMapCircleOverlay, let circle = overlay.circle else {
             return MKOverlayRenderer(overlay: overlay)
         }
@@ -298,12 +338,21 @@ final class HAMapCoordinator: NSObject, MKMapViewDelegate, UIGestureRecognizerDe
     // MARK: - Taps and moves
 
     /// A tap on the map away from any marker.
+    #if os(macOS)
+    @objc private func didTapMap(_ recognizer: NSClickGestureRecognizer) {
+        guard let mapView else {
+            return
+        }
+        didTap(at: recognizer.location(in: mapView))
+    }
+    #else
     @objc private func didTapMap(_ recognizer: UITapGestureRecognizer) {
         guard let mapView else {
             return
         }
         didTap(at: recognizer.location(in: mapView))
     }
+    #endif
 
     func didTap(at point: CGPoint) {
         onDeselect()
@@ -316,7 +365,41 @@ final class HAMapCoordinator: NSObject, MKMapViewDelegate, UIGestureRecognizerDe
         onPick(coordinate.latitude, coordinate.longitude)
     }
 
-    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+    #if os(macOS)
+    func gestureRecognizer(
+        _: NSGestureRecognizer,
+        shouldAttemptToRecognizeWith event: NSEvent
+    ) -> Bool {
+        guard let mapView, let container = mapView.superview else {
+            return true
+        }
+        var view = mapView.hitTest(container.convert(event.locationInWindow, from: nil))
+        while let current = view {
+            // A marker, or a button of the map's own.
+            if current is MKAnnotationView || current is NSControl {
+                return false
+            }
+            view = current.superview
+        }
+        return true
+    }
+
+    func gestureRecognizer(
+        _: NSGestureRecognizer,
+        shouldRecognizeSimultaneouslyWith _: NSGestureRecognizer
+    ) -> Bool {
+        true
+    }
+
+    func mapView(_ mapView: MKMapView, regionWillChangeAnimated _: Bool) {
+        // The user's scroll, drag or pinch pauses fitting as soon as it starts.
+        let moves: [NSEvent.EventType] = [.scrollWheel, .leftMouseDragged, .magnify, .smartMagnify]
+        if let event = NSApp.currentEvent, event.window === mapView.window, moves.contains(event.type) {
+            isFitPaused = true
+        }
+    }
+    #else
+    func gestureRecognizer(_: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
         var view = touch.view
         while let current = view {
             if current is MKAnnotationView {
@@ -328,20 +411,22 @@ final class HAMapCoordinator: NSObject, MKMapViewDelegate, UIGestureRecognizerDe
     }
 
     func gestureRecognizer(
-        _ gestureRecognizer: UIGestureRecognizer,
-        shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer
+        _: UIGestureRecognizer,
+        shouldRecognizeSimultaneouslyWith _: UIGestureRecognizer
     ) -> Bool {
         true
     }
 
-    func mapView(_ mapView: MKMapView, regionWillChangeAnimated animated: Bool) {
+    func mapView(_ mapView: MKMapView, regionWillChangeAnimated _: Bool) {
         // The user's pan or pinch pauses fitting as soon as it starts.
         let recognizers = (mapView.gestureRecognizers ?? [])
             + mapView.subviews.flatMap { $0.gestureRecognizers ?? [] }
-        if recognizers.contains(where: { [.began, .changed].contains($0.state) && !($0 is UITapGestureRecognizer) }) {
+        if recognizers
+            .contains(where: { [.began, .changed].contains($0.state) && !($0 is UITapGestureRecognizer) }) {
             isFitPaused = true
         }
     }
+    #endif
 
     // MARK: - Camera
 

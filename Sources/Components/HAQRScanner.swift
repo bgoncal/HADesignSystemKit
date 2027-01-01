@@ -1,4 +1,4 @@
-#if canImport(UIKit) && !os(watchOS)
+#if !os(watchOS) && !os(tvOS)
 import SwiftUI
 
 /// Scans a QR code with the camera, falling back to typing it in. The SwiftUI counterpart of the

@@ -1,6 +1,10 @@
-#if canImport(UIKit) && !os(watchOS)
+#if !os(watchOS) && !os(tvOS)
 import SwiftUI
+#if os(macOS)
+import AppKit
+#else
 import UIKit
+#endif
 
 /// Text of a file being written: YAML or a template. In one width of letter, filling the place it is
 /// given and scrolling in it, so that a long one stays quick to type in. The SwiftUI counterpart of
@@ -8,7 +12,7 @@ import UIKit
 ///
 /// It leaves what is typed alone: no curly quotes, no long dashes and no corrections, each of which
 /// would make another file of it.
-public struct HACodeEditor: UIViewRepresentable {
+public struct HACodeEditor {
     @Environment(\.isEnabled) private var isEnabled
     @Binding private var text: String
     private let label: String
@@ -22,7 +26,48 @@ public struct HACodeEditor: UIViewRepresentable {
     public func makeCoordinator() -> HACodeEditorCoordinator {
         HACodeEditorCoordinator(text: $text)
     }
+}
 
+#if os(macOS)
+extension HACodeEditor: NSViewRepresentable {
+    public func makeNSView(context: Context) -> NSScrollView {
+        let scrollView = NSTextView.scrollableTextView()
+        scrollView.drawsBackground = false
+        guard let view = scrollView.documentView as? NSTextView else {
+            return scrollView
+        }
+        view.delegate = context.coordinator
+        view.drawsBackground = false
+        view.isRichText = false
+        view.allowsUndo = true
+        view.textColor = .label
+        view.font = .monospacedSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
+        view.isAutomaticSpellingCorrectionEnabled = false
+        view.isAutomaticTextReplacementEnabled = false
+        view.isContinuousSpellCheckingEnabled = false
+        view.isAutomaticQuoteSubstitutionEnabled = false
+        view.isAutomaticDashSubstitutionEnabled = false
+        view.smartInsertDeleteEnabled = false
+        view.usesFindBar = true
+        view.textContainerInset = NSSize(width: DesignSystem.Spaces.one, height: DesignSystem.Spaces.two)
+        return scrollView
+    }
+
+    public func updateNSView(_ scrollView: NSScrollView, context: Context) {
+        guard let view = scrollView.documentView as? NSTextView else {
+            return
+        }
+        context.coordinator.text = $text
+        view.setAccessibilityLabel(label)
+        view.isEditable = isEnabled
+        // What is being typed is there already; setting it again would move the cursor.
+        if view.string != text {
+            view.string = text
+        }
+    }
+}
+#else
+extension HACodeEditor: UIViewRepresentable {
     public func makeUIView(context: Context) -> UITextView {
         let view = UITextView()
         view.delegate = context.coordinator
@@ -59,6 +104,7 @@ public struct HACodeEditor: UIViewRepresentable {
         }
     }
 }
+#endif
 
 #Preview {
     HACodeEditor(label: "Configuration", text: .constant("title: Home\nviews:\n  - title: \"Living room\""))

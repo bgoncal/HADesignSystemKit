@@ -1,33 +1,103 @@
 #if os(macOS)
 import SwiftUI
 
-// Modifiers about what a Mac does not have, a keyboard on the screen and a navigation bar. SwiftUI marks
-// them unavailable there; here they do nothing, so a screen is written once.
+// The screens are written once for iOS and macOS. SwiftUI marks its navigation bar, keyboard and
+// full-screen presentation API unavailable on macOS rather than ignoring it, which would otherwise put
+// an `#if` around a modifier on nearly every screen. The declarations below take their place on macOS:
+// each one either maps to what the Mac offers instead or does nothing where the concept has no Mac
+// equivalent. The compiler prefers them because the SwiftUI originals are unavailable here.
 
-public enum HAMacKeyboardType {
-    case numberPad
-    case decimalPad
+// MARK: - Navigation bar
+
+public extension View {
+    func navigationBarTitleDisplayMode(_: NavigationBarTitleDisplayMode) -> some View {
+        self
+    }
+
+    func navigationBarHidden(_: Bool) -> some View {
+        self
+    }
+
+    func statusBarHidden(_: Bool = true) -> some View {
+        self
+    }
 }
 
-public enum HAMacAutocapitalization {
-    case never
-    case sentences
+public extension NavigationViewStyle where Self == DefaultNavigationViewStyle {
+    /// Only a name: the default style, which lays a `NavigationView` out in columns. A screen that must stack
+    /// uses `NavigationStack` instead.
+    static var stack: DefaultNavigationViewStyle { .automatic }
 }
 
-public enum HAMacTitleDisplayMode {
-    case inline
+public extension ToolbarItemPlacement {
+    static var topBarLeading: ToolbarItemPlacement { .navigation }
+    static var topBarTrailing: ToolbarItemPlacement { .primaryAction }
+    static var navigationBarLeading: ToolbarItemPlacement { .navigation }
+    static var navigationBarTrailing: ToolbarItemPlacement { .primaryAction }
+    static var bottomBar: ToolbarItemPlacement { .automatic }
+}
+
+// MARK: - Presentation
+
+public extension View {
+    /// A Mac app presents in a sheet attached to its window; there is no full-screen cover.
+    func fullScreenCover(
+        isPresented: Binding<Bool>,
+        onDismiss: (() -> Void)? = nil,
+        @ViewBuilder content: @escaping () -> some View
+    ) -> some View {
+        sheet(isPresented: isPresented, onDismiss: onDismiss) {
+            content()
+                .environment(\.isPresentedInMacSheet, true)
+        }
+    }
+
+    /// A Mac app presents in a sheet attached to its window; there is no full-screen cover.
+    func fullScreenCover<Item: Identifiable>(
+        item: Binding<Item?>,
+        onDismiss: (() -> Void)? = nil,
+        @ViewBuilder content: @escaping (Item) -> some View
+    ) -> some View {
+        sheet(item: item, onDismiss: onDismiss) { item in
+            content(item)
+                .environment(\.isPresentedInMacSheet, true)
+        }
+    }
+}
+
+// MARK: - Lists
+
+public extension ListStyle where Self == InsetListStyle {
+    static var insetGrouped: InsetListStyle { .inset }
+    static var grouped: InsetListStyle { .inset }
 }
 
 public extension View {
-    func keyboardType(_: HAMacKeyboardType) -> some View {
+    func listSectionSpacing(_: ListSectionSpacing) -> some View {
         self
     }
 
-    func textInputAutocapitalization(_: HAMacAutocapitalization?) -> some View {
+    func listSectionSpacing(_: CGFloat) -> some View {
         self
     }
 
-    func navigationBarTitleDisplayMode(_: HAMacTitleDisplayMode) -> some View {
+    func listRowSpacing(_: CGFloat?) -> some View {
+        self
+    }
+}
+
+// MARK: - Text input
+
+public extension View {
+    func keyboardType(_: KeyboardType) -> some View {
+        self
+    }
+
+    func autocapitalization(_: TextAutocapitalizationType) -> some View {
+        self
+    }
+
+    func textInputAutocapitalization(_: TextInputAutocapitalization?) -> some View {
         self
     }
 }

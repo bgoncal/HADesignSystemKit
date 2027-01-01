@@ -1,7 +1,11 @@
-#if canImport(UIKit) && !os(watchOS)
+#if !os(watchOS) && !os(tvOS)
 import AVFoundation
 import SwiftUI
+#if os(macOS)
+import AppKit
+#else
 import UIKit
+#endif
 
 /// A live camera feed that reports the barcodes it sees. The capture half of the frontend's
 /// `ha-qr-scanner`, which does the same job with `getUserMedia` and a `<video>` element.
@@ -11,7 +15,7 @@ import UIKit
 ///
 /// Nothing starts until this appears on screen, and everything stops when it leaves: a capture
 /// session left running holds the camera and the indicator stays lit.
-public struct HACameraPreview: UIViewRepresentable {
+public struct HACameraPreview {
     private let types: [AVMetadataObject.ObjectType]
     private let onScan: (String) -> Void
 
@@ -24,26 +28,33 @@ public struct HACameraPreview: UIViewRepresentable {
         self.onScan = onScan
     }
 
-    public func makeUIView(context: Context) -> PreviewView {
-        let view = PreviewView()
-        context.coordinator.start(on: view, types: types)
-        return view
-    }
-
-    public func updateUIView(_ uiView: PreviewView, context: Context) {
-        context.coordinator.onScan = onScan
-    }
-
-    public static func dismantleUIView(_ uiView: PreviewView, coordinator: Coordinator) {
-        coordinator.stop()
-    }
-
     public func makeCoordinator() -> Coordinator {
         Coordinator(onScan: onScan)
     }
 
     /// A view backed by the preview layer itself, rather than one holding a sublayer: this way the
     /// layer resizes with the view and there is no manual frame bookkeeping on rotation.
+    #if os(macOS)
+    public final class PreviewView: NSView {
+        override public init(frame: NSRect) {
+            super.init(frame: frame)
+            wantsLayer = true
+        }
+
+        @available(*, unavailable)
+        public required init?(coder _: NSCoder) {
+            fatalError("init(coder:) has not been implemented")
+        }
+
+        override public func makeBackingLayer() -> CALayer {
+            AVCaptureVideoPreviewLayer()
+        }
+
+        var previewLayer: AVCaptureVideoPreviewLayer? {
+            layer as? AVCaptureVideoPreviewLayer
+        }
+    }
+    #else
     public final class PreviewView: UIView {
         override public class var layerClass: AnyClass { AVCaptureVideoPreviewLayer.self }
 
@@ -53,6 +64,7 @@ public struct HACameraPreview: UIViewRepresentable {
             layer as? AVCaptureVideoPreviewLayer
         }
     }
+    #endif
 
     public final class Coordinator: NSObject, AVCaptureMetadataOutputObjectsDelegate {
         var onScan: (String) -> Void
@@ -102,9 +114,9 @@ public struct HACameraPreview: UIViewRepresentable {
         }
 
         public func metadataOutput(
-            _ output: AVCaptureMetadataOutput,
+            _: AVCaptureMetadataOutput,
             didOutput metadataObjects: [AVMetadataObject],
-            from connection: AVCaptureConnection
+            from _: AVCaptureConnection
         ) {
             guard let object = metadataObjects.first as? AVMetadataMachineReadableCodeObject,
                   let value = object.stringValue else {
@@ -114,6 +126,40 @@ public struct HACameraPreview: UIViewRepresentable {
         }
     }
 }
+
+#if os(macOS)
+extension HACameraPreview: NSViewRepresentable {
+    public func makeNSView(context: Context) -> PreviewView {
+        let view = PreviewView()
+        context.coordinator.start(on: view, types: types)
+        return view
+    }
+
+    public func updateNSView(_: PreviewView, context: Context) {
+        context.coordinator.onScan = onScan
+    }
+
+    public static func dismantleNSView(_: PreviewView, coordinator: Coordinator) {
+        coordinator.stop()
+    }
+}
+#else
+extension HACameraPreview: UIViewRepresentable {
+    public func makeUIView(context: Context) -> PreviewView {
+        let view = PreviewView()
+        context.coordinator.start(on: view, types: types)
+        return view
+    }
+
+    public func updateUIView(_: PreviewView, context: Context) {
+        context.coordinator.onScan = onScan
+    }
+
+    public static func dismantleUIView(_: PreviewView, coordinator: Coordinator) {
+        coordinator.stop()
+    }
+}
+#endif
 
 extension HACameraPreview: FrontendComponent {
     public static var frontendComponentName: String { "ha-qr-scanner" }

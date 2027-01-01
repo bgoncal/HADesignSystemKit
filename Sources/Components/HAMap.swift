@@ -1,4 +1,4 @@
-#if canImport(UIKit) && !os(watchOS)
+#if !os(watchOS) && !os(tvOS)
 import HAIconicKit
 import MapKit
 import SwiftUI
@@ -13,7 +13,7 @@ import SwiftUI
 ///
 /// It goes edge to edge; what covers it (the bars, a sheet) is its safe area and `bottomInset`,
 /// which the fits leave free.
-@available(iOS 17.0, *)
+@available(iOS 17.0, macOS 14.0, *)
 public struct HAMap: View {
     private let places: [HAMapPlace]
     private let selectedID: String?
@@ -101,7 +101,7 @@ public struct HAMap: View {
         .tint(Color(uiColor: .label))
         .accessibilityLabel(Text(labels.resetFocus))
         Group {
-            if #available(iOS 26.0, *) {
+            if #available(iOS 26.0, macOS 26.0, *) {
                 button
                     .buttonStyle(.glass)
                     .buttonBorderShape(.circle)
@@ -115,7 +115,7 @@ public struct HAMap: View {
     }
 }
 
-@available(iOS 17.0, *)
+@available(iOS 17.0, macOS 14.0, *)
 #Preview {
     HAMap(
         places: [
@@ -136,7 +136,7 @@ public struct HAMap: View {
     )
 }
 
-@available(iOS 17.0, *)
+@available(iOS 17.0, macOS 14.0, *)
 extension HAMap: FrontendComponent {
     public static var frontendComponentName: String { "ha-map" }
     public static var frontendComponentVersion: String { "2026-11-25" }

@@ -81,7 +81,7 @@ final class HAThemedNavigationTitleController: UIViewController {
         let appearance = UINavigationBarAppearance(barAppearance: base)
         appearance.titleTextAttributes[.foregroundColor] = color
         appearance.largeTitleTextAttributes[.foregroundColor] = color
-        if #available(iOS 26.0, *) {
+        if #available(iOS 26.0, macOS 26.0, *) {
             appearance.subtitleTextAttributes[.foregroundColor] = color
         }
         return appearance

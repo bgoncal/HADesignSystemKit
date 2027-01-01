@@ -1,4 +1,4 @@
-#if canImport(UIKit) && !os(watchOS)
+#if !os(watchOS) && !os(tvOS)
 import MapKit
 
 /// A circle of ``HAMap`` as MapKit holds it, with what it is a circle of, for its renderer to be

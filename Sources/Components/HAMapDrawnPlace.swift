@@ -1,5 +1,5 @@
-#if canImport(UIKit) && !os(watchOS)
-import UIKit
+#if !os(watchOS) && !os(tvOS)
+import Foundation
 
 /// A place as ``HAMap`` draws it: the place, with its colour as it is on this map. Two are equal
 /// when nothing the map shows of them differs, however the places they are of were made, so a map
@@ -18,7 +18,7 @@ struct HAMapDrawnPlace: Identifiable, Equatable {
     }
 
     /// - Parameter traits: the map's: its colour scheme, and its theme where it has one.
-    init(_ place: HAMapPlace, in traits: UITraitCollection) {
+    init(_ place: HAMapPlace, in traits: HAMapTraits) {
         self.init(place: place, color: HAMapColor(place.color, in: traits))
     }
 

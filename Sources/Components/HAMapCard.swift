@@ -1,4 +1,4 @@
-#if canImport(UIKit) && !os(watchOS)
+#if !os(watchOS) && !os(tvOS)
 import SwiftUI
 
 /// A map on a card, with its title over it: the SwiftUI counterpart of the frontend's
@@ -7,7 +7,7 @@ import SwiftUI
 ///
 /// Given a number of rows by a grid it fills them; left to itself it is as tall as its
 /// proportions make it for the width it gets, square unless the card's `aspect_ratio` says.
-@available(iOS 17.0, *)
+@available(iOS 17.0, macOS 14.0, *)
 public struct HAMapCard: View {
     @Environment(\.haCardFillsHeight) private var fillsHeight
     private let title: String?
@@ -52,7 +52,7 @@ public struct HAMapCard: View {
     }
 }
 
-@available(iOS 17.0, *)
+@available(iOS 17.0, macOS 14.0, *)
 #Preview {
     HAMapCard(
         title: "Home",
@@ -75,7 +75,7 @@ public struct HAMapCard: View {
     .background(Color.haNeutralQuietFill)
 }
 
-@available(iOS 17.0, *)
+@available(iOS 17.0, macOS 14.0, *)
 extension HAMapCard: FrontendComponent {
     public static var frontendComponentName: String { "hui-map-card" }
     public static var frontendComponentVersion: String { "2026-11-25" }

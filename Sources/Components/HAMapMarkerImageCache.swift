@@ -1,6 +1,11 @@
-#if canImport(UIKit) && !os(watchOS)
+#if !os(watchOS) && !os(tvOS)
 import SwiftUI
+#if os(macOS)
+import AppKit
+import HAIconicKit
+#else
 import UIKit
+#endif
 
 /// The pictures of a map's markers, each look drawn once: a picture is what MapKit moves for free
 /// as the map moves, and drawing one (a SwiftUI view, its icon out of the icon font, its shadows)
@@ -38,7 +43,11 @@ final class HAMapMarkerImageCache {
                 .environment(\.colorScheme, colorScheme)
         )
         renderer.scale = scale
+        #if os(macOS)
+        let image = renderer.nsImage ?? NSImage()
+        #else
         let image = renderer.uiImage ?? UIImage()
+        #endif
         drawCount += 1
         images[look] = image
         return image

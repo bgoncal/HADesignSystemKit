@@ -1,9 +1,9 @@
-#if canImport(UIKit) && !os(watchOS)
+#if !os(watchOS) && !os(tvOS)
 import SwiftUI
 
 /// A person's details below their history: where they are on a map, and what can be done about
 /// it. The SwiftUI counterpart of the frontend's `more-info-person`.
-@available(iOS 17.0, *)
+@available(iOS 17.0, macOS 14.0, *)
 public struct HAMoreInfoPerson: View {
     @Environment(\.haRadii) private var radii
 
@@ -36,7 +36,7 @@ public struct HAMoreInfoPerson: View {
 }
 
 #Preview {
-    if #available(iOS 17.0, *) {
+    if #available(iOS 17.0, macOS 14.0, *) {
         HAMoreInfoPerson(
             places: [HAMapPlace(id: "person.anne", name: "Anne", label: "A", latitude: 52.37, longitude: 4.895)],
             actions: [HAMoreInfoAction(id: "create_zone", title: "Create zone") {}]
@@ -45,7 +45,7 @@ public struct HAMoreInfoPerson: View {
     }
 }
 
-@available(iOS 17.0, *)
+@available(iOS 17.0, macOS 14.0, *)
 extension HAMoreInfoPerson: FrontendComponent {
     public static var frontendComponentName: String { "more-info-person" }
     public static var frontendComponentVersion: String { "2026-12-18" }

@@ -1,5 +1,6 @@
 #if !os(watchOS)
 import HADesignSystemKit
+import HAIconicKit
 import SwiftUI
 
 /// The variants of the fields a form of the frontend is made of (`ha-form` and the selectors it

@@ -1,4 +1,4 @@
-#if canImport(UIKit) && !os(watchOS)
+#if !os(watchOS) && !os(tvOS)
 /// A circle ``HAMap`` draws on the ground: a zone's radius, or how far off the selected entity's
 /// position may be. A value, so that the circles a map has can be compared with the ones it should
 /// have and only those that differ are replaced (see ``HAMapChanges``).

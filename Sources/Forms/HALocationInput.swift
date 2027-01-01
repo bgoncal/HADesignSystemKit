@@ -79,7 +79,7 @@ public struct HALocationInput: View {
                     .haTextStyle(.primary)
             }
             #if canImport(UIKit)
-            if #available(iOS 17.0, *), showsMap {
+            if #available(iOS 17.0, macOS 14.0, *), showsMap {
                 map
             }
             #endif
@@ -112,7 +112,7 @@ public struct HALocationInput: View {
     }
 
     #if canImport(UIKit)
-    @available(iOS 17.0, *)
+    @available(iOS 17.0, macOS 14.0, *)
     private var map: some View {
         HAMap(
             places: value.coordinate.map { coordinate in

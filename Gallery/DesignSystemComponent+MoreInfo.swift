@@ -837,7 +837,7 @@ extension DesignSystemComponent {
         case .moreInfoPerson:
             [
                 .init("Away, for an administrator") {
-                    if #available(iOS 17.0, *) {
+                    if #available(iOS 17.0, macOS 14.0, *) {
                         HAMoreInfoPerson(
                             places: [HAMapPlace(
                                 id: "person.anne",

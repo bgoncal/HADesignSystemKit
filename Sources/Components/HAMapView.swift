@@ -1,10 +1,12 @@
-#if canImport(UIKit) && !os(watchOS)
+#if !os(watchOS) && !os(tvOS)
+import HAIconicKit
 import MapKit
 import SwiftUI
 
 /// MapKit's map under ``HAMap``, with its markers as annotation views MapKit moves itself: see
 /// ``HAMapCoordinator``.
-struct HAMapView: UIViewRepresentable {
+@MainActor
+struct HAMapView {
     let places: [HAMapPlace]
     let selectedID: String?
     /// What covers the map's edges (the bars, a sheet), which fits leave free.
@@ -19,14 +21,13 @@ struct HAMapView: UIViewRepresentable {
         HAMapCoordinator()
     }
 
-    func makeUIView(context: Context) -> MKMapView {
+    private func makeMapView(coordinator: HAMapCoordinator) -> MKMapView {
         let mapView = LayoutReportingMapView()
         mapView.pointOfInterestFilter = .excludingAll
         mapView.isRotateEnabled = false
         mapView.isPitchEnabled = false
         mapView.showsCompass = false
         mapView.showsScale = true
-        let coordinator = context.coordinator
         mapView.onLayout = { [weak coordinator] in
             coordinator?.didLayout()
         }
@@ -34,8 +35,7 @@ struct HAMapView: UIViewRepresentable {
         return mapView
     }
 
-    func updateUIView(_ mapView: MKMapView, context: Context) {
-        let coordinator = context.coordinator
+    private func update(_ coordinator: HAMapCoordinator, colorScheme: ColorScheme) {
         coordinator.onSelect = onSelect
         coordinator.onDeselect = onDeselect
         coordinator.onPick = onPick
@@ -43,7 +43,7 @@ struct HAMapView: UIViewRepresentable {
             places: places,
             selectedID: selectedID,
             insets: insets,
-            colorScheme: context.environment.colorScheme,
+            colorScheme: colorScheme,
             resetRequests: resetRequests
         )
     }
@@ -52,10 +52,42 @@ struct HAMapView: UIViewRepresentable {
     private final class LayoutReportingMapView: MKMapView {
         var onLayout: () -> Void = {}
 
+        #if os(macOS)
+        override func layout() {
+            super.layout()
+            onLayout()
+        }
+        #else
         override func layoutSubviews() {
             super.layoutSubviews()
             onLayout()
         }
+        #endif
     }
 }
+
+#if os(macOS)
+extension HAMapView: NSViewRepresentable {
+    func makeNSView(context: Context) -> MKMapView {
+        let mapView = makeMapView(coordinator: context.coordinator)
+        // A map on a Mac is zoomed with a mouse as well, which cannot pinch.
+        mapView.showsZoomControls = true
+        return mapView
+    }
+
+    func updateNSView(_: MKMapView, context: Context) {
+        update(context.coordinator, colorScheme: context.environment.colorScheme)
+    }
+}
+#else
+extension HAMapView: UIViewRepresentable {
+    func makeUIView(context: Context) -> MKMapView {
+        makeMapView(coordinator: context.coordinator)
+    }
+
+    func updateUIView(_: MKMapView, context: Context) {
+        update(context.coordinator, colorScheme: context.environment.colorScheme)
+    }
+}
+#endif
 #endif

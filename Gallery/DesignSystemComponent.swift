@@ -1,5 +1,6 @@
 #if !os(watchOS)
 import HADesignSystemKit
+import HAIconicKit
 import SFSafeSymbols
 import SwiftUI
 
@@ -4087,7 +4088,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .mapCard:
             [
                 .init("Titled, sixteen by nine") {
-                    if #available(iOS 17.0, *) {
+                    if #available(iOS 17.0, macOS 14.0, *) {
                         HAMapCard(
                             title: "Family",
                             places: [
@@ -4212,7 +4213,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .map:
             [
                 .init("A zone and a person") {
-                    if #available(iOS 17.0, *) {
+                    if #available(iOS 17.0, macOS 14.0, *) {
                         HAMap(places: [
                             HAMapPlace(
                                 id: "zone.home",
@@ -4230,7 +4231,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
                     }
                 },
                 .init("Two hundred zones, handed again every second") {
-                    if #available(iOS 17.0, *) {
+                    if #available(iOS 17.0, macOS 14.0, *) {
                         ManyZonesMapExample(zones: 200)
                             .frame(height: 360)
                     }

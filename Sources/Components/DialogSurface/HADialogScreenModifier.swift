@@ -11,7 +11,7 @@ struct HADialogScreenModifier: ViewModifier {
         #if os(macOS)
         opaque(content, on: surface)
         #else
-        if #available(iOS 18.0, macCatalyst 18.0, *), surface.isSeeThrough {
+        if #available(iOS 18.0, macCatalyst 18.0, macOS 15.0, *), surface.isSeeThrough {
             // The sheet draws the surface, once for all its screens.
             content.containerBackground(.clear, for: .navigation)
         } else {

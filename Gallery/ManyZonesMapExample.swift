@@ -8,7 +8,7 @@ import SwiftUI
 /// many zones there are.
 ///
 /// Gallery scaffolding, not a component.
-@available(iOS 17.0, *)
+@available(iOS 17.0, macOS 14.0, *)
 struct ManyZonesMapExample: View {
     let zones: Int
 
@@ -43,7 +43,7 @@ struct ManyZonesMapExample: View {
     }
 }
 
-@available(iOS 17.0, *)
+@available(iOS 17.0, macOS 14.0, *)
 #Preview {
     ManyZonesMapExample(zones: 200)
 }

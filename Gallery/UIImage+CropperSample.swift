@@ -1,5 +1,11 @@
 #if !os(watchOS)
+import HADesignSystemKit
+import HAIconicKit
+#if os(macOS)
+import AppKit
+#else
 import UIKit
+#endif
 
 extension UIImage {
     /// A picture wider than it is tall, to crop.

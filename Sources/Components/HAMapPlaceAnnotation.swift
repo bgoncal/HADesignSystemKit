@@ -1,4 +1,4 @@
-#if canImport(UIKit) && !os(watchOS)
+#if !os(watchOS) && !os(tvOS)
 import MapKit
 
 /// A place of ``HAMap`` as MapKit holds it: moved by changing its coordinate, which MapKit
