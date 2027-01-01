@@ -32,6 +32,13 @@ public struct HAInsetList<SelectionValue: Hashable, Content: View>: View {
         }
         .haInsetGroupedListStyle()
         .modifier(HAInsetListSurface(colors: colors))
+        // Its rows are what the fields of the system's look stand on: a box of their own would be a
+        // gray one on a white row.
+        .transformEnvironment(\.haComponentStyle) { style in
+            if style.isPlatform {
+                style = .platformRow
+            }
+        }
     }
 }
 

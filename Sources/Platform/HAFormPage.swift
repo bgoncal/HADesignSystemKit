@@ -22,7 +22,6 @@ public struct HAFormPage<Content: View>: View {
         Group {
             if style.isPlatform {
                 HAInsetList { content }
-                    .haComponentStyle(.platformRow)
             } else {
                 ScrollView {
                     VStack(alignment: .leading, spacing: spacing) { content }
