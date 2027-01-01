@@ -10,13 +10,13 @@ import SwiftUI
 /// Use it for screens made of a known handful of rows. A list of data stays a `List`: a form builds every
 /// row up front.
 public struct GroupedList<Content: View>: View {
-    private let hasMovableRows: Bool
+    private let hasEditableRows: Bool
     private let content: Content
 
-    /// - Parameter hasMovableRows: Whether some rows are dragged into another order with `onMove`. A form
-    ///   on a Mac ignores that, so the screen stays a list there.
-    public init(hasMovableRows: Bool = false, @ViewBuilder content: () -> Content) {
-        self.hasMovableRows = hasMovableRows
+    /// - Parameter hasEditableRows: Whether some rows are moved with `onMove` or deleted with `onDelete`. A
+    ///   form on a Mac ignores both, so the screen stays a list there.
+    public init(hasEditableRows: Bool = false, @ViewBuilder content: () -> Content) {
+        self.hasEditableRows = hasEditableRows
         self.content = content()
     }
 
@@ -38,7 +38,7 @@ public struct GroupedList<Content: View>: View {
     #if os(macOS)
     @ViewBuilder
     private var container: some View {
-        if hasMovableRows {
+        if hasEditableRows {
             List {
                 content
             }
