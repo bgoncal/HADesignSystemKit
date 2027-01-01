@@ -25,6 +25,8 @@ public struct GroupedList<Content: View>: View {
         // A button in a row is the row's action, drawn as text the way a list draws it on iOS, rather than
         // a push button with a bezel of its own sitting inside the row.
         .buttonStyle(GroupedListButtonStyle())
+        .menuStyle(GroupedListMenuStyle())
+        .labelStyle(GroupedListLabelStyle())
         #else
         List {
             content

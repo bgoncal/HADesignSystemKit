@@ -7,10 +7,21 @@ struct GroupedListButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .foregroundStyle(configuration.role == .destructive ? AnyShapeStyle(.red) : AnyShapeStyle(.tint))
+        label(configuration)
             .opacity(isEnabled ? (configuration.isPressed ? 0.5 : 1) : 0.4)
             .contentShape(Rectangle())
+    }
+
+    @ViewBuilder
+    private func label(_ configuration: Configuration) -> some View {
+        if configuration.role == .destructive {
+            configuration.label
+                .foregroundStyle(.tint)
+                .tint(.red)
+        } else {
+            configuration.label
+                .foregroundStyle(.tint)
+        }
     }
 }
 
