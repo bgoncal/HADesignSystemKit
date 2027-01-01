@@ -33,6 +33,8 @@ public struct HADesignSystemEnvironment {
     public init() {}
 
     public struct Strings {
+        /// Accessibility label for `CloseButton`, where it is drawn rather than the system's.
+        public var close = "Close"
         /// Accessibility label/hint for a `CollapsibleView` that is expanded.
         public var collapsibleViewCollapse = "Collapse"
         /// Accessibility label/hint for a `CollapsibleView` that is collapsed.

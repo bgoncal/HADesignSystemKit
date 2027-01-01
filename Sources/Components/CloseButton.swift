@@ -52,6 +52,18 @@ public struct CloseButton: View {
     }
 
     public var body: some View {
+        #if os(macOS)
+        // A Mac writes the word for the system's close role, where this is a mark.
+        Button(action: tapAction) {
+            Image(systemSymbol: .xmark)
+                .font(.system(size: 12, weight: .semibold))
+                .frame(width: size.size, height: size.size)
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .background(.quaternary, in: Circle())
+        .accessibilityLabel(Text(HADesignSystemEnvironment.current.strings.close))
+        #else
         if #available(iOS 26.0, macOS 26.0, *) {
             Button(role: .close) {
                 tapAction()
@@ -69,6 +81,7 @@ public struct CloseButton: View {
             })
             .buttonStyle(.plain)
         }
+        #endif
     }
 
     private func tapAction() {
