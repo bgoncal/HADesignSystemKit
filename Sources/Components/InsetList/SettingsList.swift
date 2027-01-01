@@ -9,7 +9,7 @@ import SwiftUI
 ///
 /// Use it for screens made of a known handful of rows. A list of data stays a `List`: a form builds every
 /// row up front.
-public struct GroupedList<Content: View>: View {
+public struct SettingsList<Content: View>: View {
     private let hasEditableRows: Bool
     private let content: Content
 
@@ -25,9 +25,9 @@ public struct GroupedList<Content: View>: View {
         container
             // A button in a row is the row's action, drawn as text the way a list draws it on iOS, rather
             // than a push button with a bezel of its own sitting inside the row.
-            .buttonStyle(GroupedListButtonStyle())
-            .menuStyle(GroupedListMenuStyle())
-            .labelStyle(GroupedListLabelStyle())
+            .buttonStyle(SettingsListButtonStyle())
+            .menuStyle(SettingsListMenuStyle())
+            .labelStyle(SettingsListLabelStyle())
         #else
         List {
             content
@@ -53,7 +53,7 @@ public struct GroupedList<Content: View>: View {
 }
 
 #Preview {
-    GroupedList {
+    SettingsList {
         Section {
             Toggle(isOn: .constant(true)) {
                 Text(verbatim: "Setting")

@@ -1,9 +1,9 @@
 #if os(macOS)
 import SwiftUI
 
-/// A menu in a row of a `GroupedList`. It is drawn as a button, so it would otherwise take
-/// `GroupedListButtonStyle` and lose the arrow that tells it opens.
-struct GroupedListMenuStyle: MenuStyle {
+/// A menu in a row of a `SettingsList`. It is drawn as a button, so it would otherwise take
+/// `SettingsListButtonStyle` and lose the arrow that tells it opens.
+struct SettingsListMenuStyle: MenuStyle {
     func makeBody(configuration: Configuration) -> some View {
         Menu(configuration)
             .menuStyle(.button)
@@ -26,6 +26,6 @@ struct GroupedListMenuStyle: MenuStyle {
         }
     }
     .formStyle(.grouped)
-    .menuStyle(GroupedListMenuStyle())
+    .menuStyle(SettingsListMenuStyle())
 }
 #endif

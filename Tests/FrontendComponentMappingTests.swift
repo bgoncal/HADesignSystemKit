@@ -38,6 +38,8 @@ struct FrontendComponentMappingTests {
         // The system's list in the theme's colours: the app's settings are drawn on it, the
         // frontend's on its own cards.
         .insetList,
+        // A system list on iOS and a grouped form on the Mac: the app's settings screens.
+        .settingsList,
         // What the frontend lays its forms out in is each dialog's own style.
         .formPage,
         // The last step of a flow is each dialog's own in the frontend.

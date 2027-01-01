@@ -256,6 +256,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
     case themedScales
     case pageBackground
     case insetList
+    case settingsList
     case pageBackdrop
     case dialogSurface
 
@@ -506,7 +507,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .haCardThemed: HACard<AnyView>.frontendComponentName
         case .themedText, .themedScales: nil
         case .pageBackground: HAPageBackgroundView.frontendComponentName
-        case .insetList, .pageBackdrop, .dialogSurface: nil
+        case .insetList, .settingsList, .pageBackdrop, .dialogSurface: nil
         }
     }
 
@@ -753,7 +754,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .haCardThemed: HACard<AnyView>.frontendComponentVersion
         case .themedText, .themedScales: nil
         case .pageBackground: HAPageBackgroundView.frontendComponentVersion
-        case .insetList, .pageBackdrop, .dialogSurface: nil
+        case .insetList, .settingsList, .pageBackdrop, .dialogSurface: nil
         }
     }
 
@@ -1005,6 +1006,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .themedScales: "Themed Fonts and Scales"
         case .pageBackground: "HA Page Background"
         case .insetList: "HA Inset List"
+        case .settingsList: "Settings List"
         case .pageBackdrop: "Page Behind Cards"
         case .dialogSurface: "HA Dialog Surface"
         }
@@ -1057,8 +1059,8 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
              .webFrameCard, .map, .mapCard, .calendarMonth, .calendarMonthGrid, .fullCalendar, .timerList,
              .dateCard, .pictureElements, .logbookList, .logbookChain,
              .logbookDetails, .mapOverview, .listItemBase, .startupProgressList, .haCardThemed,
-             .themedText, .themedScales, .pageBackground, .insetList, .pageBackdrop, .dialogSurface,
-             .cardEditFrame, .sectionEditFrame:
+             .themedText, .themedScales, .pageBackground, .insetList, .settingsList, .pageBackdrop,
+             .dialogSurface, .cardEditFrame, .sectionEditFrame:
             .containers
         case .progressView, .fullScreenLoader, .pill, .bar, .progressRing, .progressBar,
              .assistVoiceOrb, .statusLine, .startupProgressStatus:
@@ -4463,8 +4465,8 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
             formVariants
         case .listItemBase, .startupProgressStatus, .startupProgressList:
             startupVariants
-        case .haCardThemed, .themedText, .themedScales, .pageBackground, .insetList, .pageBackdrop,
-             .dialogSurface:
+        case .haCardThemed, .themedText, .themedScales, .pageBackground, .insetList, .settingsList,
+             .pageBackdrop, .dialogSurface:
             themeVariants
         case .assistVoiceOrb:
             // The orb animates, so every variant pins its timeline — otherwise the recorded image

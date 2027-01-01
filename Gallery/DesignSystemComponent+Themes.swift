@@ -90,6 +90,15 @@ extension DesignSystemComponent {
                     InsetListExample(palette: .galleryFlat)
                 },
             ]
+        case .settingsList:
+            [
+                .init("Known rows") {
+                    SettingsListExample(hasEditableRows: false)
+                },
+                .init("Rows that can be moved and deleted") {
+                    SettingsListExample(hasEditableRows: true)
+                },
+            ]
         case .pageBackdrop:
             [
                 .init("A theme that blurs the page behind its cards") {

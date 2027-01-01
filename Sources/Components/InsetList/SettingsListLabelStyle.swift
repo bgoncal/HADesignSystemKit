@@ -1,9 +1,9 @@
 #if os(macOS)
 import SwiftUI
 
-/// The label of a row in a `GroupedList`, drawn the way a list does on iOS: the icon in the tint colour, and
+/// The label of a row in a `SettingsList`, drawn the way a list does on iOS: the icon in the tint colour, and
 /// in a column of its own so that the titles line up whatever the size of their icons.
-struct GroupedListLabelStyle: LabelStyle {
+struct SettingsListLabelStyle: LabelStyle {
     private static let iconWidth: CGFloat = 24
 
     func makeBody(configuration: Configuration) -> some View {
@@ -30,6 +30,6 @@ struct GroupedListLabelStyle: LabelStyle {
         }
     }
     .formStyle(.grouped)
-    .labelStyle(GroupedListLabelStyle())
+    .labelStyle(SettingsListLabelStyle())
 }
 #endif
