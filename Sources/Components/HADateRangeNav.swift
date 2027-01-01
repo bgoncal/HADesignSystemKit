@@ -40,13 +40,17 @@ public struct HADateRangeNav: View {
             Button(action: onPick) {
                 HStack(spacing: DesignSystem.Spaces.one) {
                     MaterialDesignIconsImage(icon: .calendarIcon, size: 18)
-                    Text(label)
-                        .haFont(.system(size: 14))
-                        .lineLimit(1)
+                    // On a screen too narrow for it, the end goes under the start, as the frontend breaks it.
+                    ViewThatFits(in: .horizontal) {
+                        Text(label)
+                            .lineLimit(1)
+                        Text(Self.brokenLabel(label))
+                    }
+                    .haFont(.system(size: 14))
                 }
                 .haTextStyle(.primary)
                 .padding(.horizontal, DesignSystem.Spaces.oneAndHalf)
-                .frame(height: Self.buttonSize)
+                .frame(minHeight: Self.buttonSize)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -58,15 +62,22 @@ public struct HADateRangeNav: View {
                 .strokeBorder(FrontendColors.outlineColor.color, lineWidth: DesignSystem.Border.Width.default)
         )
         .clipShape(RoundedRectangle(cornerRadius: Self.cornerRadius))
-        .fixedSize()
+        // As wide as its label at most, and never wider than the page.
+        .fixedSize(horizontal: false, vertical: true)
         .disabled(isDisabled)
         .opacity(isDisabled ? 0.5 : 1)
+    }
+
+    /// The label with its end on a line of its own: a range reads "start – end".
+    static func brokenLabel(_ label: String) -> String {
+        label.replacingOccurrences(of: " – ", with: " –\n")
     }
 
     private var divider: some View {
         Rectangle()
             .fill(Color.haDivider)
-            .frame(width: DesignSystem.Border.Width.default, height: Self.buttonSize)
+            .frame(width: DesignSystem.Border.Width.default)
+            .frame(minHeight: Self.buttonSize, maxHeight: .infinity)
     }
 
     private func arrow(_ icon: MaterialDesignIcons, label: String, action: @escaping () -> Void) -> some View {
@@ -91,6 +102,13 @@ public struct HADateRangeNav: View {
             onNext: {},
             onPick: {}
         )
+        HADateRangeNav(
+            label: "Dec 31, 2026, 10:00 PM – Jan 1, 2027, 12:00 AM",
+            onPrevious: {},
+            onNext: {},
+            onPick: {}
+        )
+        .frame(width: 300)
     }
     .padding()
 }
