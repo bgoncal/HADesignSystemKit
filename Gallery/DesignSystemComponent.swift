@@ -37,6 +37,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
     case bar
     case metric
     case emptyState
+    case outcomeHeader
     case sectionTitle
     case sectionPill
     case tip
@@ -291,7 +292,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .metric: HAMetric.frontendComponentName
         case .emptyState: HAEmptyStateView<AnyView>.frontendComponentName
         case .sectionTitle: HASectionTitle.frontendComponentName
-        case .sectionPill: nil
+        case .sectionPill, .outcomeHeader: nil
         case .tip: HATipView.frontendComponentName
         case .label: HALabel.frontendComponentName
         case .bigNumber: HABigNumber.frontendComponentName
@@ -538,7 +539,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .metric: HAMetric.frontendComponentVersion
         case .emptyState: HAEmptyStateView<AnyView>.frontendComponentVersion
         case .sectionTitle: HASectionTitle.frontendComponentVersion
-        case .sectionPill: nil
+        case .sectionPill, .outcomeHeader: nil
         case .tip: HATipView.frontendComponentVersion
         case .label: HALabel.frontendComponentVersion
         case .bigNumber: HABigNumber.frontendComponentVersion
@@ -785,6 +786,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .bar: "Bar"
         case .metric: "Metric"
         case .emptyState: "Empty State"
+        case .outcomeHeader: "Outcome Header"
         case .sectionTitle: "Section Title"
         case .sectionPill: "Section Pill"
         case .tip: "Tip"
@@ -1061,8 +1063,8 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .progressView, .fullScreenLoader, .pill, .bar, .progressRing, .progressBar,
              .assistVoiceOrb, .statusLine, .startupProgressStatus:
             .indicators
-        case .alert, .emptyState, .tip, .toast, .featurePlaceholder, .cardPlaceholder, .picturePlaceholder,
-             .emptyStateCard:
+        case .alert, .emptyState, .outcomeHeader, .tip, .toast, .featurePlaceholder, .cardPlaceholder,
+             .picturePlaceholder, .emptyStateCard:
             .feedback
         case .assistChip, .filterChip, .inputChip, .buttonToggleGroup, .iconButton, .iconButtonToggle,
              .progressButton, .tabGroup, .iconButtonGroup, .addChipButton, .dateRangeNav, .filterPaneChip,
@@ -1248,6 +1250,20 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
                 },
                 .init("Heading only") {
                     HAEmptyStateView(icon: .databaseOffOutlineIcon, heading: "Nothing recorded")
+                },
+            ]
+        case .outcomeHeader:
+            [
+                .init("Success") { OutcomeHeaderSample(outcome: .success) },
+                .init("Stopped") { OutcomeHeaderSample(outcome: .stopped) },
+                .init("Right to left") {
+                    OutcomeHeaderSample(outcome: .success).environment(\.layoutDirection, .rightToLeft)
+                },
+                .init("On the system's gray page") {
+                    OutcomeHeaderSample(outcome: .success)
+                        .padding(DesignSystem.Spaces.two)
+                        .haFormGround()
+                        .haComponentStyle(.platform)
                 },
             ]
         case .sectionTitle:
