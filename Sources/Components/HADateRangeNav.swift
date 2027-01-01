@@ -45,6 +45,7 @@ public struct HADateRangeNav: View {
                         Text(label)
                             .lineLimit(1)
                         Text(Self.brokenLabel(label))
+                            .padding(.vertical, DesignSystem.Spaces.half)
                     }
                     .haFont(.system(size: 14))
                 }
