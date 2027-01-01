@@ -38,7 +38,6 @@ public extension ToolbarItemPlacement {
     static var navigationBarTrailing: ToolbarItemPlacement { .automatic }
     static var bottomBar: ToolbarItemPlacement { .automatic }
 }
-}
 
 // MARK: - Presentation
 
