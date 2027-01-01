@@ -29,12 +29,15 @@ public extension NavigationViewStyle where Self == DefaultNavigationViewStyle {
     static var stack: DefaultNavigationViewStyle { .automatic }
 }
 
+/// A Mac sheet draws no buttons in its top corners: `.navigation` and `.primaryAction` are left out of it
+/// without a word. These are drawn in both a window's toolbar and the bar at the foot of a sheet.
 public extension ToolbarItemPlacement {
-    static var topBarLeading: ToolbarItemPlacement { .navigation }
-    static var topBarTrailing: ToolbarItemPlacement { .primaryAction }
-    static var navigationBarLeading: ToolbarItemPlacement { .navigation }
-    static var navigationBarTrailing: ToolbarItemPlacement { .primaryAction }
+    static var topBarLeading: ToolbarItemPlacement { .cancellationAction }
+    static var topBarTrailing: ToolbarItemPlacement { .automatic }
+    static var navigationBarLeading: ToolbarItemPlacement { .cancellationAction }
+    static var navigationBarTrailing: ToolbarItemPlacement { .automatic }
     static var bottomBar: ToolbarItemPlacement { .automatic }
+}
 }
 
 // MARK: - Presentation
