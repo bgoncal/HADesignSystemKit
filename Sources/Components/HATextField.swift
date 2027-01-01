@@ -23,6 +23,8 @@ public struct HATextField: View {
     public var body: some View {
         HStack {
             TextField(placeholder, text: $text)
+                // The box is drawn here; a Mac's own field would put another inside it.
+                .textFieldStyle(.plain)
                 .modify { field in
                     if let isFocused {
                         field.focused(isFocused)
