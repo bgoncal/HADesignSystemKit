@@ -40,6 +40,8 @@ struct FrontendComponentMappingTests {
         .insetList,
         // What the frontend lays its forms out in is each dialog's own style.
         .formPage,
+        // The last step of a flow is each dialog's own in the frontend.
+        .outcomeHeader,
         // What is behind a card is part of `ha-card`'s own style in the frontend.
         .pageBackdrop,
         // The surface is part of `ha-bottom-sheet`'s style; the sheet itself is the system's.
