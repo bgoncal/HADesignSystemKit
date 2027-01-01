@@ -1,5 +1,6 @@
 #if !os(watchOS)
 import HAIconicKit
+import SFSafeSymbols
 import SwiftUI
 
 /// A row of a form that leads to a screen of its own: what it is about, a line that says more
@@ -7,8 +8,10 @@ import SwiftUI
 /// `button` the frontend's settings use between their fields.
 ///
 /// Unlike ``HAListItemButton`` it has no padding at its sides: it sits in a form, in line with
-/// the fields above and below it.
+/// the fields above and below it. Inside a `Form` of the system's look
+/// (``HAComponentStyle/platformRow``) it is a row with the system's chevron.
 public struct HAListItemNavigation: View {
+    @Environment(\.haComponentStyle) private var style
     private let headline: String
     private let supportingText: String?
     private let action: () -> Void
@@ -24,10 +27,17 @@ public struct HAListItemNavigation: View {
             HStack(spacing: DesignSystem.Spaces.two) {
                 HAListItemText(headline: headline, supportingText: supportingText, wrapsSupportingText: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                MaterialDesignIconsImage(icon: .chevronRightIcon, size: 24)
-                    .haTextStyle(.primary)
+                if style == .platformRow {
+                    Image(systemSymbol: .chevronForward)
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Color(uiColor: .tertiaryLabel))
+                        .accessibilityHidden(true)
+                } else {
+                    MaterialDesignIconsImage(icon: .chevronRightIcon, size: 24)
+                        .haTextStyle(.primary)
+                }
             }
-            .padding(.vertical, DesignSystem.Spaces.oneAndHalf)
+            .padding(.vertical, style == .platformRow ? .zero : DesignSystem.Spaces.oneAndHalf)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

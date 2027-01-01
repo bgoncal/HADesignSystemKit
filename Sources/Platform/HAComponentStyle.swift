@@ -5,8 +5,12 @@ import Foundation
 public enum HAComponentStyle: String, CaseIterable, Sendable {
     /// The frontend's look, which every component has by itself.
     case frontend
-    /// The system's look, for a field standing on its own: each brings its background.
+    /// The system's look, for a field standing on its own on a white page or card: each brings a gray
+    /// background.
     case platform
+    /// The system's look, for a field standing on its own on the gray page of an inset grouped list:
+    /// each brings a white background (`haFormGround()`).
+    case platformCard
     /// The system's look inside a `Form` or a `List`, whose rows bring the background. A component
     /// made of several choices is as many rows.
     case platformRow
@@ -15,7 +19,7 @@ public enum HAComponentStyle: String, CaseIterable, Sendable {
     public var isPlatform: Bool {
         switch self {
         case .frontend: false
-        case .platform, .platformRow: true
+        case .platform, .platformCard, .platformRow: true
         }
     }
 }

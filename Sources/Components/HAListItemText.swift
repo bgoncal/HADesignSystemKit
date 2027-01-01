@@ -3,7 +3,11 @@ import SwiftUI
 
 /// What a row of a list says: a headline and, under it, an optional supporting line. The middle
 /// column of the frontend's `ha-row-item`.
+///
+/// Inside a `Form` of the system's look (``HAComponentStyle/platformRow``) it is in the sizes of the
+/// system's rows, and a headline takes the lines it needs.
 public struct HAListItemText: View {
+    @Environment(\.haComponentStyle) private var style
     private let headline: String
     private let supportingText: String?
     private let wrapsSupportingText: Bool
@@ -17,6 +21,25 @@ public struct HAListItemText: View {
     }
 
     public var body: some View {
+        if style == .platformRow {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(headline)
+                    .font(.body)
+                    .foregroundStyle(.primary)
+                if let supportingText, !supportingText.isEmpty {
+                    Text(supportingText)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+        } else {
+            frontendText
+        }
+    }
+
+    private var frontendText: some View {
         VStack(alignment: .leading, spacing: .zero) {
             Text(headline)
                 .haFont(.system(size: 14))

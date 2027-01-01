@@ -7,7 +7,11 @@ import SwiftUI
 /// Its rows are ``HAListItemValue`` for a fact and ``HAListItemButton`` for a row that leads
 /// somewhere. The hairlines are the list's own colour showing between the rows, which is why a
 /// row paints its own background.
+///
+/// Among the rows of a list in the system's look (``HAComponentStyle/platformRow``) it is a section of
+/// that list, without a frame of its own.
 public struct HAGroupedList<Content: View>: View {
+    @Environment(\.haComponentStyle) private var style
     @Environment(\.haRadii) private var radii
 
     private let header: String?
@@ -23,6 +27,27 @@ public struct HAGroupedList<Content: View>: View {
     private static var borderWidth: CGFloat { 1 }
 
     public var body: some View {
+        if style == .platformRow {
+            Section {
+                // A row brings its own background, and padding that falls short of the list's margin.
+                content
+                    .listRowInsets(EdgeInsets(
+                        top: .zero,
+                        leading: DesignSystem.Spaces.two - Self.rowPadding,
+                        bottom: .zero,
+                        trailing: DesignSystem.Spaces.two - Self.rowPadding
+                    ))
+            } header: {
+                if let header {
+                    Text(header)
+                }
+            }
+        } else {
+            frontendList
+        }
+    }
+
+    private var frontendList: some View {
         VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
             if let header {
                 Text(header)

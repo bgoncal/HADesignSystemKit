@@ -57,7 +57,7 @@ public struct HAMultiPickerField: View {
     private var platformField: some View {
         HAPlatformRows(label: label, helper: helper) {
             ForEach(values, id: \.self) { value in
-                if style == .platform, canReorder {
+                if style != .platformRow, canReorder {
                     pickedRow(value)
                         .haReorderable(values, value: value, listID: listID, onChange: onChange)
                 } else {

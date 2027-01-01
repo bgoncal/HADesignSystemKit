@@ -4,7 +4,10 @@ import SwiftUI
 /// A row with a switch at its end: a headline that names the switch and a line under it that
 /// says what it does. The whole row toggles it. The SwiftUI counterpart of the frontend's
 /// `ha-list-item-switch`.
+///
+/// Inside a `Form` of the system's look (``HAComponentStyle/platformRow``) it is the system's switch.
 public struct HAListItemSwitch: View {
+    @Environment(\.haComponentStyle) private var style
     private let headline: String
     private let supportingText: String?
     @Binding private var isOn: Bool
@@ -16,6 +19,14 @@ public struct HAListItemSwitch: View {
     }
 
     public var body: some View {
+        if style == .platformRow {
+            HASwitchField(label: headline, helper: supportingText, isOn: $isOn)
+        } else {
+            frontendRow
+        }
+    }
+
+    private var frontendRow: some View {
         Toggle(isOn: $isOn) {
             HAListItemText(headline: headline, supportingText: supportingText, wrapsSupportingText: true)
                 .frame(maxWidth: .infinity, alignment: .leading)

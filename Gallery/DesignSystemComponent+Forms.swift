@@ -332,6 +332,14 @@ extension DesignSystemComponent {
                     .init("\(part.title), in a form") { PlatformFieldsSample(part: part, isInForm: true) },
                 ]
             }
+        case .formPage:
+            [
+                .init("The frontend's look") { FormPageSample(style: .frontend) },
+                .init("The system's look") { FormPageSample(style: .platform) },
+                .init("The system's look, laid out by hand") {
+                    FormPageSample(style: .platform, isLaidOutByHand: true)
+                },
+            ]
         default:
             []
         }

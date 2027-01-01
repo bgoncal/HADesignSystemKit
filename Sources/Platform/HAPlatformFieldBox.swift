@@ -8,6 +8,13 @@ struct HAPlatformFieldBox<Content: View>: View {
     @ScaledMetric private var minHeight: CGFloat = 44
     @ViewBuilder let content: Content
 
+    /// What tells the field apart from what it stands on.
+    private var fill: AnyShapeStyle {
+        style == .platformCard
+            ? AnyShapeStyle(HAInsetListFill.card)
+            : AnyShapeStyle(Color(uiColor: .secondarySystemFill))
+    }
+
     var body: some View {
         if style == .platformRow {
             content
@@ -22,7 +29,7 @@ struct HAPlatformFieldBox<Content: View>: View {
                 // With only a minimum, the frame gives in below its content where room is short.
                 .fixedSize(horizontal: false, vertical: true)
                 .background(
-                    Color(uiColor: .secondarySystemFill),
+                    fill,
                     in: RoundedRectangle(cornerRadius: DesignSystem.CornerRadius.oneAndHalf, style: .continuous)
                 )
         }

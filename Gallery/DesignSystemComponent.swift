@@ -244,6 +244,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
     case multiPickerField
     case targetPicker
     case platformFields
+    case formPage
     case iconPicker
     case imageCropper
     case formExpandable
@@ -495,7 +496,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .pickerField: HAPickerField.frontendComponentName
         case .multiPickerField: HAMultiPickerField.frontendComponentName
         case .targetPicker: HATargetPicker.frontendComponentName
-        case .platformFields: nil
+        case .platformFields, .formPage: nil
         case .iconPicker: HAIconPicker.frontendComponentName
         case .imageCropper: HAImageCropperDialog.frontendComponentName
         case .formExpandable: HAFormExpandable<AnyView>.frontendComponentName
@@ -742,7 +743,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .pickerField: HAPickerField.frontendComponentVersion
         case .multiPickerField: HAMultiPickerField.frontendComponentVersion
         case .targetPicker: HATargetPicker.frontendComponentVersion
-        case .platformFields: nil
+        case .platformFields, .formPage: nil
         case .iconPicker: HAIconPicker.frontendComponentVersion
         case .imageCropper: HAImageCropperDialog.frontendComponentVersion
         case .formExpandable: HAFormExpandable<AnyView>.frontendComponentVersion
@@ -991,6 +992,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .multiPickerField: "Multi Picker Field"
         case .targetPicker: "Target Picker"
         case .platformFields: "Fields in the System's Look"
+        case .formPage: "Form Page"
         case .iconPicker: "Icon Picker"
         case .imageCropper: "Image Cropper"
         case .formExpandable: "Form Expandable"
@@ -1035,7 +1037,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
              .colorInput,
              .colorTemperatureInput, .locationInput, .pickerList, .pickerField, .multiPickerField, .targetPicker,
              .iconPicker,
-             .formExpandable, .sortableRows, .imageCropper, .platformFields:
+             .formExpandable, .sortableRows, .imageCropper, .platformFields, .formPage:
             .inputs
         case .card, .floatingPanel, .sectionTitle, .sectionPill, .settingsRow, .faded, .collapsible,
              .haCard, .tileCard, .entityCard, .buttonCard, .glanceCard, .gaugeCard, .markdownCard,
@@ -4440,7 +4442,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .textArea, .codeEditor, .inputHelperText, .switchField, .radioGroup, .checkboxList, .numberInput,
              .dateTimeInput, .colorInput, .colorTemperatureInput, .locationInput, .pickerList, .pickerField,
              .multiPickerField,
-             .targetPicker, .iconPicker, .formExpandable, .sortableRows, .imageCropper, .platformFields:
+             .targetPicker, .iconPicker, .formExpandable, .sortableRows, .imageCropper, .platformFields, .formPage:
             formVariants
         case .listItemBase, .startupProgressStatus, .startupProgressList:
             startupVariants
